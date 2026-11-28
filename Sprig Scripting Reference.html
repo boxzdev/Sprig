@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sprig Scripting Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#0b1118;--ink:#e8f1f8;--mute:#8ba0b3;--line:#1b2938;--acc:#5cc8ff;--accbg:#0e2638;--code:#05090d;--k:#5cc8ff;--s:#b9e4ff;--n:#8fa6ff;--c:#5b7083;--o:#38b6ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Bricolage Grotesque",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
+code,pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--acc);text-decoration:none}
+.brand small{font-weight:400;font-size:14px;color:var(--mute);margin-left:8px;letter-spacing:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1100px;margin:0 auto}
+nav{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));align-self:start;max-height:calc(100vh - 60px);overflow:auto;padding:20px 12px 40px 20px}
+nav h4{margin:18px 0 4px;font-size:13px;font-weight:600;color:var(--mute)}
+nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--panel)}nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+main{padding:28px 24px 80px;min-width:0}
+article{max-width:760px}
+h1{font-size:38px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+h2{font-size:21px;margin:34px 0 8px;font-weight:600}
+p,li{max-width:70ch}li{margin:4px 0}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:.88em}
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 12px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:600;white-space:nowrap}tr:last-child td{border-bottom:0}
+td:first-child code{background:none;padding:0;color:var(--acc);font-weight:500;white-space:nowrap}
+td:nth-child(2) code{color:var(--n)}
+.cb{position:relative;margin:14px 0}
+pre{margin:0;padding:14px 16px;background:var(--code);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+.cb button{position:absolute;top:8px;right:8px;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+.k{color:var(--k)}.s{color:var(--s)}.n{color:var(--n)}.c{color:var(--c);font-style:italic}.o{color:var(--o);font-weight:500}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+.pn a{padding:10px 16px;border:1px solid var(--line);border-radius:8px;color:var(--acc);text-decoration:none;font-weight:600}
+.pn a:hover{background:var(--accbg)}
+.hit{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin:8px 0;color:var(--ink);text-decoration:none}
+.hit:hover{background:var(--accbg)}.hit code{background:none;padding:0;color:var(--acc)}.hit span{display:block;font-size:14px;color:var(--mute)}
+@media (max-width:820px){.wrap{display:block}nav{position:static;max-height:none;display:flex;gap:4px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line)}nav h4{display:none}nav a{white-space:nowrap}h1{font-size:30px}main{padding:20px 16px 60px}.brand small{display:none}}
+.pv{background:var(--accbg);color:var(--acc);border:1px solid var(--line);border-radius:6px;padding:2px 10px;font:inherit;cursor:pointer}.dm td{padding:0;background:#05090d}.dm canvas{display:block;width:360px;max-width:100%;aspect-ratio:360/170}
+.cb .rn{right:68px;color:var(--acc);background:var(--accbg)}.cb canvas{display:block;width:360px;max-width:100%;aspect-ratio:360/170;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#05090d}
+.ln{display:block;min-height:1.55em;margin:0 -16px;padding:0 16px}.ln.hl{background:var(--accbg);box-shadow:inset 3px 0 var(--acc)}.tl{margin-top:8px;max-width:360px}.tr{position:relative;height:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px}.sg{position:absolute;top:0;bottom:0;box-sizing:border-box;background-color:var(--accbg);border-left:2px solid var(--acc)}.sg.on{background-color:var(--acc)}.sg.rp{background-image:repeating-linear-gradient(90deg,transparent 0 5px,rgba(92,200,255,.35) 5px 6px)}.sg.on.rp{background-image:repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.35) 5px 6px)}.ph{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);z-index:2}.tt{font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin-top:6px;min-height:1.4em}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="#start">Sprig<small>Scripting reference</small></a></header>
+<div class="wrap"><nav id="nav"></nav><main><article id="a"></article></main></div>
+<script>
+const A3=['Member','Returns','What it does'],F3=['Field','Type','Notes'];
+const S=[
+{g:'Basics',id:'start',t:'Quick start',b:[
+['p','Scripts are normal Java classes. Put them in «.java» files in your project.'],
+['c',`public class Script {
+    public static void main(String[] args) {
+        GameObject p = world.get("Sprite1");
+        while (world.frame()) {
+            p.x += 60 * world.dt();
+        }
+    }
+}`],
+['h','Ways to run code'],
+['t',['Style','Runs'],`«public static void main(String[] args)»|Once at Play. Loop with «while (world.frame())». New scripts are named «Script». A class named «Script» (or «Main») is used first.
+«void onStart()»|Once at Play.
+«void onUpdate(double dt)»|Every frame until Stop. «dt» is seconds since the last frame.`],
+['l',['Any class that defines «onStart» or «onUpdate» runs. «extends Script» is optional.','Attach a script to a world item: tap the item, then tap the **Script** row in Properties, or long-press the item and choose **Attach script...**. The item is then «object» inside the script.','A script with no item attached runs once on its own.']],
+['c',`public class Mover {
+    void onUpdate(double dt) {
+        object.x += 100 * dt;
+    }
+}`]]},
+{g:'Basics',id:'names',t:'Names of items',b:[
+['p','Placed items are named in the order you add them: Sprites are «Sprite1», «Sprite2», ... and Objects are «Object1», «Object2», ...'],
+['p','The name is shown under each item in the View (the eye button in the breadcrumb row hides the names). Tap an item and change its name in the **Name** row of Properties. Names are case-insensitive in «world.get».']]},
+{g:'API',id:'world',t:'world',b:[
+['p','Finds, creates and switches items, and controls the frame loop.'],
+['a',`get(String name)|GameObject|The item with this name, or «null».
+all()|List|Every item.
+count()|int|How many items exist.
+at(double x, double y)|GameObject|Topmost visible item under a point, or «null».
+hits(GameObject a)|List|Every other item touching «a».
+spawn(String name)|GameObject|New item (see Spawning).
+spawn(String name, double x, double y)|GameObject|Same, at a position.
+spawn(GameObject template)|GameObject|Copy of an item.
+load(String worldName)|void|Switches to another world (see Scenes).
+frame()|boolean|Ends the frame, draws, keeps 60 fps. «false» after Stop.
+dt()|double|Seconds the last frame took.
+time()|double|Seconds since Play.
+running()|boolean|«false» after Stop.
+sleep(double seconds)|void|Waits while the game keeps running.`],
+['h','Spawning'],
+['p','«world.spawn("Name", x, y)» looks for:'],
+['l',['A **placed item** with that name. It is copied, script included, and the copy’s «onStart» / «onUpdate» run.','Otherwise a **Sprite or Object file** with that name anywhere in the project.']],
+['p','A name that matches neither prints an error. The copy gets its own name (like «Sprite5»), so keep the returned value. Bullet pattern: place a «Bullet» item, attach its script, set «visible = false» in its «onStart», then:'],
+['c','GameObject b = world.spawn("Bullet", p.x, p.y);'],
+['h','Scenes'],
+['p','«world.load("Level2")» switches to the world file «Level2.world» (any folder) at the end of the current frame:'],
+['l',['Every object of the current world is destroyed (their scripts stop, «exists()» becomes «false»).','The new world’s objects appear and their scripts start («onStart» runs).','Static fields, enums and the camera are kept, so score and state carry over.','A script with a «main» loop keeps running; get the new objects again with «world.get(...)».','An unknown name prints an error in OUTPUT.']],
+['c',`if (player.overlaps(door)) {
+    world.load("Level2");
+}`],
+['h','Layers'],
+['p','Each object has a layer number (default 0). Higher numbers are drawn in front. In the View, tap an item and tap its **Layer** row (Behavior category) in Properties, or set «obj.layer = 3» in a script.']]},
+{g:'API',id:'gameobject',t:'GameObject',b:[
+['p','Every sprite or object in a world. In an attached script it is available as «object».'],
+['h','Fields'],
+['a',`name|String|Name used by «world.get».
+x, y|double|Position.
+rotation|double|Degrees.
+scale|double|1 = normal size.
+layer|int|Drawing order. Higher layers are in front. «world.at» picks the highest layer first.
+transparency|double|0 = solid, 1 = invisible, 0.5 = half see-through.
+visible|boolean|«false» hides it (still exists and still collides).
+sprite|String|Name of the Sprite / Object file shown. Assign another name to swap the image.
+width, height|double|Size before scale. Read only.`,F3],
+['h','Methods'],
+['a',`overlaps(GameObject o)|boolean|Boxes touch (rotation and scale count).
+contains(double x, double y)|boolean|Point is inside the box.
+distanceTo(GameObject o)|double|Distance between centres.
+destroy()|void|Removes it; its script stops.
+exists()|boolean|«false» once destroyed.`],
+['c',`if (player.overlaps(coin)) {
+    coin.destroy();
+}
+player.sprite = "PlayerHurt";`]]},
+{g:'API',id:'input',t:'input',b:[
+['p','Touch input. Positions are in world coordinates.'],
+['a',`touching()|boolean|A finger is on the screen.
+tapped()|boolean|True for the one frame a finger went down.
+released()|boolean|True for the one frame a finger lifted.
+x(), y()|double|Finger position in world coordinates.`],
+['c',`void onUpdate(double dt) {
+    if (input.touching()) {
+        object.x = input.x();
+    }
+    if (input.tapped()) {
+        GameObject hit = world.at(input.x(), input.y());
+        if (hit != null) hit.destroy();
+    }
+}`],
+['p','A tap on a GUI button does not also count as a touch on the world.']]},
+{g:'API',id:'camera',t:'camera',b:[
+['p','While the game runs the camera starts at the default: centred on 0, 0 at zoom 1. Pinch and pan are locked during Play, so scripts are the only way to move it. Stop restores the camera you had while editing.'],
+['h','Fields'],
+['a',`x, y|double|World point at the centre of the screen.
+zoom|double|1 = normal, 2 = twice as big, 0.5 = zoomed out. Limited to 0.05 - 20.
+rotation|double|Degrees. Turns the camera clockwise (the world appears to turn the other way).`,F3],
+['h','Methods'],
+['a',`follow(GameObject o)|void|Keeps the camera on «o».
+follow(GameObject o, double speed)|void|Smooth follow: 3 is relaxed, 10 is tight, 0 sticks to it.
+stopFollow()|void|Stops following. Also stops by itself if the object is destroyed.
+moveTo(double x, double y)|void|Puts the camera over a point.
+shake(double amount, double seconds)|void|Shakes by up to «amount» world units, fading out over «seconds».
+reset()|void|Back to 0, 0, zoom 1, rotation 0, no follow, no shake.
+viewWidth(), viewHeight()|double|How much of the world fits on screen at the current zoom.`],
+['c',`public class Script {
+    public static void main(String[] args) {
+        GameObject p = world.get("Sprite1");
+        camera.follow(p, 5);
+        camera.zoom = 1.5;
+        while (world.frame()) {
+            if (input.tapped()) camera.shake(8, 0.3);
+            if (p.x > 500) camera.rotation += 30 * world.dt();
+        }
+    }
+}`],
+['p','«input.x()» and «input.y()» stay correct in world coordinates when the camera moves, zooms or rotates.']]},
+{g:'API',id:'sound',t:'sound',b:[
+['p','In the Workspace tap **+** > **Sound** to make a «.sound» file. It is empty until you pick audio: select it, tap **Audio** in Properties, then choose an mp3 (or other audio file). The audio is copied into the project’s «assets» folder. In Properties you can also set **Volume** (0 - 1), **Loop**, and press **Play** / **Stop** to hear it in the editor.'],
+['a',`sound.play(String name)|void|Plays the Sound file with this name (case does not matter, «.sound» is optional). Every call starts another copy, so shots can overlap.
+sound.play(String name, double volume)|void|Same, at 0 - 1 of the file’s own volume.
+sound.stop(String name)|void|Stops every playing copy of it.
+sound.stopAll()|void|Stops everything.
+sound.isPlaying(String name)|boolean|«true» while it plays.
+sound.pause(String name)|void|Pauses every playing copy.
+sound.resume(String name)|void|Carries on where it paused.
+sound.pauseAll() / resumeAll()|void|The same for every sound.
+sound.isPaused(String name)|boolean|«true» while paused. «isPlaying» is «false» then.
+sound.setVolume(String name, double volume)|void|Sets the volume (0 - 1) of the playing copies right now.
+sound.setSpeed(String name, double speed)|void|1 is normal, 2 is twice as fast (and higher), 0.5 is half. Limited to 0.25 - 4. Some phones cannot change the speed of some formats.
+sound.fadeIn(String name, double seconds)|void|Starts the Sound silent (if not playing) and brings it up to full volume.
+sound.fadeOut(String name, double seconds)|void|Lowers it to silence, then stops it.
+sound.fade(String name, double toVolume, double seconds)|void|Moves the volume to a new value over the seconds.
+sound.setMasterVolume(double volume)|void|Volume of everything (0 - 1), on top of each Sound’s own volume.
+sound.masterVolume()|double|The master volume.
+sound.mute() / unmute()|void|Silences everything while it keeps playing / brings it back.
+sound.isMuted()|boolean|«true» while muted.
+sound.time(String name)|double|Seconds played so far by the newest copy (0 if not playing).
+sound.duration(String name)|double|Length of the audio in seconds (0 if no audio yet).
+sound.seek(String name, double seconds)|void|Jumps the newest playing copy to a time.`],
+['p','All sounds stop when the game stops, and master volume and mute start fresh each Play. Volume, speed, pause and fades apply to every playing copy; «time» and «seek» use the newest copy. An unknown name, or a Sound file with no audio yet, prints an error in OUTPUT.'],
+['c',`public class Music {
+    void onStart() {
+        sound.setMasterVolume(0.8);
+        sound.fadeIn("Theme", 2);
+    }
+    void onUpdate(double dt) {
+        if (input.tapped()) sound.play("Shoot");
+        if (sound.time("Theme") > sound.duration("Theme") - 3) {
+            sound.fadeOut("Theme", 3);
+        }
+    }
+}`]]},
+{g:'API',id:'gui',t:'GUI and gui',b:[
+['p','A GUI (a «.jgui» file) is a screen layer of Text, Button, Frame and Text field elements. Buttons, Frames and Text fields are plain filled rectangles with square corners and no outline. It is drawn on top of the game, fixed to the screen, so the camera never moves it.'],
+['h','Making one'],
+['l',['In the Workspace tap **+** > **GUI**. A «GUI.jgui» file is created and a **GUI** tab opens.','The toolbar shows four extra tools: **Text**, **Button**, **Frame** and **Text field**. Pick one and tap the screen to place it.','**Select** / **Move** drag an element. **Scale** drags the corner handle. **Rotate** turns the selected element around its centre.','Tap an element and change it in Properties (Name, Text, Color, Text color, Transparency, Anchor, X, Y, Width, Height, Rotation, Layer, Visible). A Text field also has **Placeholder** and **Input** (Text / Password / Numbers only).','Every change is saved at once and shows in the World view straight away.']],
+['h','Showing it in worlds'],
+['p','Long-press the «.jgui» file in the Workspace, choose **Show in worlds...**, tick the worlds that should show it and tap **Apply**. One GUI can be in many worlds. «world.load» swaps the GUI together with the world. The link is by path, so renaming or moving the file removes it from the worlds; tick it again afterwards.'],
+['h','Anchors'],
+['p','Each element is attached to one of 9 points of the screen (top left ... bottom right) and offset from it in dp, so a button anchored to the bottom right stays in the corner on every screen size. Placing an element picks the nearest anchor automatically. Changing the anchor in the menu does not move the element on screen.'],
+['h','gui'],
+['a',`gui.get(String name)|GuiElement|The element with this name (not case sensitive), or «null».
+gui.all()|List|Every element.
+gui.create(String type, String name)|GuiElement|New element in the middle of the screen. «type» is «"text"», «"button"», «"frame"» or «"textfield"». A taken name gets a number added.
+gui.create(type, name, double x, double y)|GuiElement|Same, at x, y dp from the centre.
+gui.destroy(GuiElement e)|void|Removes an element (same as «e.destroy()»).
+gui.show(String file)|void|Shows a whole GUI file again («"Menu"» for «Menu.jgui»; case, folder and extension do not matter).
+gui.hide(String file)|void|Hides every element of that GUI file. Elements keep their own «visible».
+gui.isShown(String file)|boolean|«true» if the file is in this world and not hidden.
+gui.move(String file, double dx, double dy)|void|Moves every element of that GUI file by dx, dy dp.`],
+['p','«show» and «hide» print an error in OUTPUT if no GUI file with that name is in the world.'],
+['h','GuiElement'],
+['a',`text|String|Shown on Text and Button. On a Text field it is what the player typed; set it to clear or fill the field.
+placeholder|String|Text fields: grey hint shown while «text» is empty.
+visible|boolean|«false» hides it.
+transparency|double|0 = solid, 1 = invisible.
+rotation|double|Degrees, clockwise, around its centre. Taps follow the turned shape.
+layer|int|Higher layers are in front and tapped first. Changeable while the game runs.
+anchor|int|0 top left, 1 top center, 2 top right, 3 middle left, 4 center, 5 middle right, 6 bottom left, 7 bottom center, 8 bottom right.
+x, y|double|Offset from its anchor, in dp.
+w, h|double|Size in dp.
+name|String|Element name.
+inputMode|int|Text fields: 0 text, 1 password (dots), 2 numbers only. «text» always holds the real text.`,F3],
+['a',`tapped()|boolean|Buttons and Text fields: true once for each tap.
+pressed()|boolean|Buttons: true while a finger holds it.
+released()|boolean|Buttons: true once each time a finger lifts after pressing.
+longPressed()|boolean|Buttons and Text fields: true once when a finger stays half a second.
+doubleTapped()|boolean|Buttons and Text fields: true once when tapped twice within 0.3 s.
+submitted()|boolean|Text fields: true once each time the player taps OK in the keyboard box.
+changed()|boolean|Text fields: true once when OK leaves different text.
+focused()|boolean|Text fields: true while the player is typing.
+setColor(r, g, b)|void|Background colour, 0 - 255 each.
+setTextColor(r, g, b)|void|Text colour.
+clearColor()|void|No background colour.
+move(dx, dy)|void|Moves it by dx, dy dp.
+moveTo(x, y)|void|Puts it at x, y dp from its anchor.
+setSize(w, h)|void|Sets the size in dp.
+anchorTo(int n) / anchorTo(String name)|void|Attaches it to another anchor, by number or name («"Bottom right"»). Set «x», «y» afterwards.
+destroy()|void|Removes it from the running game for good.
+exists()|boolean|«false» after «destroy()».`],
+['l',['Elements made with «gui.create» exist only while the game runs and are never saved.','Script changes only affect the running game. The «.jgui» file is never changed.','Hex colours like «0xFFFF0000» do not work in scripts. Use «setColor(r, g, b)».']],
+['c',`public class Hud {
+    void onUpdate(double dt) {
+        gui.get("ScoreText").text = "Score: " + Game.score;
+        if (gui.get("PlayButton").tapped()) {
+            world.load("Level1");
+        }
+    }
+}`],
+['c',`public class Popup {
+    void onUpdate(double dt) {
+        if (gui.get("OpenButton").doubleTapped()) {
+            GuiElement box = gui.create("frame", "PopupBox");
+            box.setSize(260, 140);
+            GuiElement ok = gui.create("button", "PopupOk", 0, 40);
+            ok.text = "Close";
+        }
+        GuiElement ok = gui.get("PopupOk");
+        if (ok != null && ok.tapped()) {
+            ok.destroy();
+            gui.get("PopupBox").destroy();
+        }
+    }
+}`]]},
+{g:'Language',id:'output',t:'Output and errors',b:[
+['p','«System.out.println(x)» and «print(x)» write to the OUTPUT panel. Errors appear there as «File.java line 12: message».']]},
+{g:'Language',id:'statics',t:'Statics and enums',b:[
+['c',`enum State { MENU, PLAYING, GAME_OVER }
+
+public class Game {
+    static int score = 0;
+    static State state = State.MENU;
+    static void addScore(int n) { score += n; }
+}
+
+public class Coin {
+    void onUpdate(double dt) {
+        if (Game.state == State.PLAYING && object.overlaps(world.get("Sprite1"))) {
+            Game.addScore(10);
+            object.destroy();
+        }
+    }
+}`],
+['l',['«static» fields are shared by every script and start fresh each Play. Use «ClassName.field» from other classes.','«static» methods are called as «ClassName.method(...)», or just «method(...)» inside the same class.','Two classes cannot have a static field with the same name.','«enum» constants are plain names. Compare with «==», print them, use «ordinal()» and «name()», loop with «State.values()», and use them in «switch» («case MENU:»).','Enums with values, fields or methods are not supported yet.']]]},
+{g:'Language',id:'java',t:'Handy Java',b:[
+['t',['Area','Available'],`«Math»|«PI», «abs», «sqrt», «pow», «sin», «cos», «tan», «atan2», «floor», «ceil», «round», «max», «min», «random», «toRadians», «toDegrees», «hypot»
+«String»|«length», «charAt», «substring», «indexOf», «contains», «equals», «isEmpty», «startsWith», «endsWith», «toUpperCase», «toLowerCase», «trim», «replace», «split»
+«List» / «ArrayList»|«add», «get», «size», «remove», «clear», «contains», «isEmpty», «set», «indexOf»
+«Map» / «HashMap»|«put», «get», «containsKey», «remove», «size», «clear», «isEmpty»
+«Random»|«nextInt», «nextDouble», «nextBoolean»
+«System»|«currentTimeMillis», «nanoTime»`],
+['p','Classes, fields, methods, constructors (one per class), «extends», «super», «this», «new», «if» / «for» / «while», and «static final» constants all work.'],
+['h','Not supported yet'],
+['l',['Nested classes, generic classes','Enums with values, fields or methods','More than one constructor per class, «this(...)»','Initializer blocks']]]},
+{g:'Editor',id:'props',t:'Properties panel',b:[
+['p','The panel at the bottom right is titled **PROPERTIES**. Items are grouped into categories; tap a category’s arrow to open or close it. **Information** is always first (name, type, path, size). Tap a row in blue text to change it. Edits are saved at once.'],
+['t',['Selected','Categories and rows'],`Sprite / Object in the View|**Data**: Name, Type, File. **Behavior**: Layer, Script. **Appearance**: Color (Sprites only; changes every copy), Transparency. **Texture**: Image, Remove texture. **Transform**: X, Y, Rotation, Scale. **Actions**: Duplicate, Copy, Paste, Delete
+GUI element (GUI tab)|**Data**: Name, Type, Text. **Appearance**: Color, Text color, Transparency. **Transform**: Anchor, X, Y, Width, Height, Rotation. **Behavior**: Layer, Visible. **Actions**: Duplicate, Copy, Paste, Delete
+World file|**World**: Background color, the GUIs it shows
+Sprite / Object file|**Values** (read only), **Texture**: Image, Remove texture
+Sound file|**Sound**: Audio, Volume, Loop. **Actions**: Play, Stop, Remove audio`],
+['p','A **Color** row opens a picker: drag in the square for shade and brightness, drag the rainbow bar for hue, or type a hex code like «#FF8800». **None** clears the colour. Long-pressing an item in the View opens a short menu: Attach script, Rename, Duplicate, Copy, Delete.'],
+['h','Textures'],
+['p','Select an item (or its «.sprite» / «.object» file), then tap **Image** under **Texture** and choose a picture. Every copy of that Sprite or Object in every world shows it.'],
+['l',['The picture is copied into the project’s «assets» folder, so it works even if you delete the original.','A Sprite’s **Color** tints the picture (white leaves it as is). **Transparency** fades it.','**Remove texture** goes back to the plain square. Big pictures are shrunk to 1024 px on the longest side when drawn.']]]},
+{g:'Editor',id:'editor',t:'Editor and settings',b:[
+['l',['**Duplicate / Copy / Paste:** in the **Actions** category of Properties. Paste puts the copy in the middle of the screen (world) or slightly offset (GUI).','**Toolbar:** Play first, then Select / Move / Rotate / Scale. GUI tools appear after them in the GUI tab.','**Autocomplete** lists members after a dot («world.», «object.», «Math.»). Tab takes the top one on a hardware keyboard.','Typing «onStart», «onUpdate» or «main» on an empty line offers a ready-made method.','**Editing camera:** pan and zoom work only while editing. During Play use the «camera» API.','**Grid:** one square is 50 world units; new Sprites and Objects are one square big. The grid button next to the eye button shows or hides it, and it is always hidden while the game runs.']],
+['h','Settings (gear in the toolbar)'],
+['t',['Setting','What it does'],`Font size|Code size in the script editor, 10 - 24.
+Auto-complete|Suggestion list on or off.
+Word wrap|Long lines wrap or scroll sideways.
+Show grid / Show item names|Whether the View starts with them on.
+Show FPS|Frame counter at the top left while the game runs.
+Show memory / CPU|RAM («RAM 180 MB») and processor use («CPU 23%»).
+Show temperature|Battery temperature («TEMP 34.5°C»).
+Show GPU|Graphics load. Most phones do not allow it, then it shows «GPU n/a».
+Show internet|App’s own download / upload speed. Sprig has no internet access of its own.
+Clear OUTPUT on Play|Empties OUTPUT every time you press Play.`]]},
+{g:'Editor',id:'export',t:'Export as APK',b:[
+['p','The **Project** page in Settings sets up the standalone game APK and is saved with the project.'],
+['t',['Setting','What it does'],`Icon|Tap to pick an image (cropped square). Long-press to remove. Becomes the launcher icon.
+Name|Name of the exported app. Does not rename the project.
+Version|Version name shown for the app, for example «1.0».
+Build number|Version code. Raise it for each build so a newer APK installs over an older one. Never raised automatically.
+Package|Unique app id, for example «com.sprig.game.name». Lower case letters, digits and dots, at least two parts, and not Sprig’s own.`],
+['p','**Build** saves these and opens the Export APK window, which builds right away with a progress bar and the output of every step. When it finishes, **Share** sends the APK, **Install** installs it, and a copy is saved in «Downloads/Sprig». The **Info** box shows project size and the time of the last build.']]}
+];
+const $=s=>document.querySelector(s),E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const I=s=>E(s).replace(/«(.+?)»/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const K=/\b(public|static|final|void|class|enum|extends|new|if|else|while|for|return|null|true|false|int|double|boolean|String|case|switch)\b/;
+function H(c){return E(c).replace(/(\/\/.*$)|("[^"]*")|\b(world|input|camera|sound|gui|object)\b(?=\.)|\b(public|static|final|void|class|enum|extends|new|if|else|while|for|return|null|true|false|int|double|boolean|String|case|switch)\b|\b(\d+\.?\d*)\b/gm,(m,a,b,o,k,n)=>a?`<span class="c">${m}</span>`:b?`<span class="s">${m}</span>`:o?`<span class="o">${m}</span>`:k?`<span class="k">${m}</span>`:`<span class="n">${m}</span>`)}
+const rows=r=>r.split('\n').map(l=>l.split('|'));
+function tbl(h,r,a){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}${a?'<th>Demo</th>':''}</tr>${rows(r).map(c=>{const k=a?SID+':'+(c[0].match(/^[\w.]+/)||[''])[0]:'';return `<tr>${c.map((x,i)=>`<td>${a&&i<2?'<code>'+E(x)+'</code>':I(x)}</td>`).join('')}${a?`<td>${MAP[k]?`<button class="pv" data-k="${k}" aria-label="Play demo">▶</button>`:''}</td>`:''}</tr>`}).join('')}</table></div>`}
+function blk(b){const[t,x,y]=b;
+if(t=='p')return `<p>${I(x)}</p>`;if(t=='h')return `<h2>${I(x)}</h2>`;
+if(t=='l')return `<ul>${x.map(i=>`<li>${I(i)}</li>`).join('')}</ul>`;
+if(t=='c'){const k=SID+'#'+CI++;return `<div class="cb"><pre>${H(x).split('\n').map(l=>`<span class="ln">${l}</span>`).join('')}</pre><button data-c>Copy</button>${EX[k]?`<button class="rn" data-k="${k}">▶ Run</button>`:''}</div>`}
+if(t=='t')return tbl(x,y);if(t=='a')return tbl(y||A3,x,1)}
+function nav(cur){let g='',h='';S.forEach(s=>{if(s.g!=g){g=s.g;h+=`<h4>${g}</h4>`}h+=`<a href="#${s.id}" class="${s.id==cur?'on':''}">${s.t}</a>`});$('#nav').innerHTML=h}
+function show(){const id=location.hash.slice(1)||'start',i=Math.max(0,S.findIndex(s=>s.id==id)),s=S[i];
+nav(s.id);SID=s.id;CI=0;open.clear();const p=S[i-1],n=S[i+1];
+$('#a').innerHTML=`<h1>${s.t}</h1>${s.b.map(blk).join('')}<div class="pn">${p?`<a href="#${p.id}">‹ ${p.t}</a>`:'<span></span>'}${n?`<a href="#${n.id}">${n.t} ›</a>`:''}</div>`;
+window.scrollTo(0,0)}
+$('#a').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;try{navigator.clipboard.writeText([...b.previousElementSibling.querySelectorAll('.ln')].map(l=>l.textContent).join('\n'));b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}catch(x){}});
+const MAP=`world:get=nm:get
+world:all=nm:all
+world:count=nm:count
+world:at=at
+world:hits=two:hit
+world:spawn=spw
+world:load=ld
+world:frame=fr:frame
+world:dt=fr:dt
+world:time=fr:time
+world:running=fr:run
+world:sleep=fr:sleep
+gameobject:name=nm:get
+gameobject:x=mv:xy
+gameobject:rotation=rot
+gameobject:scale=sc
+gameobject:layer=ly
+gameobject:transparency=al
+gameobject:visible=vis
+gameobject:sprite=sp
+gameobject:width=sz
+gameobject:overlaps=two:ov
+gameobject:contains=two:ct
+gameobject:distanceTo=two:ds
+gameobject:destroy=dy:destroy
+gameobject:exists=dy:exists
+input:touching=fin:touch
+input:tapped=fin:tap
+input:released=fin:rel
+input:x=fin:xy
+camera:x=cam:xy
+camera:zoom=cam:zoom
+camera:rotation=cam:rot
+camera:follow=cam:follow
+camera:stopFollow=cam:stop
+camera:moveTo=cam:move
+camera:shake=cam:shake
+camera:reset=cam:reset
+camera:viewWidth=cam:view
+sound:sound.play=snd:play
+sound:sound.stop=snd:stop
+sound:sound.stopAll=snd:stop
+sound:sound.isPlaying=snd:play
+sound:sound.pause=snd:pause
+sound:sound.resume=snd:pause
+sound:sound.pauseAll=snd:pause
+sound:sound.isPaused=snd:pause
+sound:sound.setVolume=snd:vol
+sound:sound.setSpeed=snd:speed
+sound:sound.fadeIn=snd:fin
+sound:sound.fadeOut=snd:fout
+sound:sound.fade=snd:fade
+sound:sound.setMasterVolume=snd:vol
+sound:sound.masterVolume=snd:vol
+sound:sound.mute=snd:mute
+sound:sound.isMuted=snd:mute
+sound:sound.time=snd:seek
+sound:sound.duration=snd:seek
+sound:sound.seek=snd:seek
+gui:gui.get=nm:get
+gui:gui.all=nm:all
+gui:gui.create=dy:create
+gui:gui.destroy=dy:destroy
+gui:gui.show=vis:show
+gui:gui.hide=vis:show
+gui:gui.isShown=vis:show
+gui:gui.move=mv:xy
+gui:text=ty:text
+gui:placeholder=ty:ph
+gui:visible=vis:vis
+gui:transparency=al
+gui:rotation=rot
+gui:layer=ly
+gui:anchor=anc
+gui:x=mv:xy
+gui:w=sz
+gui:name=nm:get
+gui:inputMode=ty:pw
+gui:tapped=gt:tap
+gui:pressed=gt:press
+gui:released=gt:rel
+gui:longPressed=gt:long
+gui:doubleTapped=gt:dbl
+gui:submitted=ty:sub
+gui:changed=ty:chg
+gui:focused=ty:foc
+gui:setColor=col
+gui:setTextColor=col:t
+gui:clearColor=col:clr
+gui:move=mv:xy
+gui:moveTo=mv:xy
+gui:setSize=sz
+gui:anchorTo=anc
+gui:destroy=dy:destroy
+gui:exists=dy:exists`.split('\n').reduce((a,l)=>{const[k,v]=l.split('=');a[k]=v;return a},{});
+let SID='';const open=new Set(),B='#5cc8ff',P='#8fa6ff',T='#e8f1f8',M='#8ba0b3',CW=360,CH=170,FN='"IBM Plex Mono",monospace',sn=Math.sin,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tx=(g,s,x,y,c,z)=>{g.fillStyle=c||M;g.font=(z||12)+'px '+FN;g.textAlign='left';g.fillText(s,x,y)};
+const rg=(g,x,y,r,c)=>{g.strokeStyle=c||T;g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
+const fg=(g,x,y)=>{g.globalAlpha=.35;g.fillStyle=B;g.beginPath();g.arc(x,y,14,0,7);g.fill();g.globalAlpha=1;rg(g,x,y,14,B)};
+function bx(g,x,y,o){g.save();g.translate(x,y);g.rotate((o.r||0)*Math.PI/180);const s=o.s==null?1:o.s,w=o.w||(o.G?84:32),h=o.h||(o.G?30:32),l=o.l||(o.G?'Button':'');g.scale(s,s);g.globalAlpha=o.a==null?1:o.a;g.fillStyle=o.c||B;g.fillRect(-w/2,-h/2,w,h);if(l){g.fillStyle='#000';g.font='11px '+FN;g.textAlign='center';g.fillText(l,0,4)}g.restore()}
+function SC(o,g,t,dt){const m=o.m,G=o.G,st=o.st,b=(x,y,q)=>bx(g,x,y,Object.assign({G},q)),Y=160;switch(o.k){
+case'mv':{const x=m=='y'?0:80*sn(t*1.6),y=m=='x'?0:40*sn(t*1.6+1.2);b(180+x,85+y);tx(g,`x = ${Math.round(x)}   y = ${Math.round(y)}`,10,Y);break}
+case'rot':{const r=(t*70)%360;b(180,85,{r});tx(g,`rotation = ${Math.round(r)}`,10,Y);break}
+case'sc':{const s=1+.7*sn(t*2.2);b(180,85,{s});tx(g,`scale = ${s.toFixed(2)}`,10,Y);break}
+case'al':{const a=.55+.45*sn(t*1.6);b(180,85,{a});tx(g,`transparency = ${(1-a).toFixed(2)}`,10,Y);break}
+case'vis':{const v=t%2<1,ww=G?84:32,hh=G?30:32;if(v)b(180,85);else{g.setLineDash([4,4]);g.strokeStyle=M;g.strokeRect(180-ww/2,85-hh/2,ww,hh);g.setLineDash([])}tx(g,m=='show'?`gui.${v?'show':'hide'}("Menu")   isShown = ${v}`:`visible = ${v}`,10,Y);break}
+case'ly':{const f=t%3<1.5,A=()=>b(G?160:165,G?80:85,{l:'A'}),Z=()=>b(G?200:195,95,{c:P,l:'B'});f?(A(),Z()):(Z(),A());tx(g,`layer  A = ${f?0:3}   B = ${f?3:0}`,10,Y);break}
+case'sp':{const h=t%2<1;b(180,85,{c:h?B:'#ff8aa0',l:h?'^_^':'x_x'});tx(g,`sprite = "${h?'Player':'PlayerHurt'}"`,10,Y);break}
+case'sz':{const w2=84+40*sn(t*2),h2=30+14*sn(t*2.6);G?b(180,85,{w:w2,h:h2}):b(180,85,{w:50,h:50,s:1+.4*sn(t*2)});tx(g,G?`w = ${Math.round(w2)}   h = ${Math.round(h2)}`:'width = 50   height = 50  (before scale)',10,Y);break}
+case'nm':{const p=G?'El':'Sprite',n=m=='count'?Math.floor(t*1.5)%5:4,i=m=='get'?Math.floor(t/1.4)%4:Math.floor(t*3)%4;for(let j=0;j<n;j++){b(75+j*70,75,{w:G?56:32,h:G?26:32,l:''+(j+1)});tx(g,p+(j+1),50+j*70,112,M,10)}if(m!='count')rg(g,75+i*70,75,G?34:24);tx(g,m=='get'?`${G?'gui':'world'}.get("${p}${i+1}")`:m=='all'?`${G?'gui':'world'}.all() → 4 items`:`count() = ${n}`,10,Y);break}
+case'at':{const bs=[[130,'Sprite1'],[150,'Sprite2'],[250,'Sprite3']],cx=100+170*(.5+.5*sn(t*.9));let h=null;bs.forEach(q=>b(q[0],85,{c:P}));bs.forEach(q=>{if(Math.abs(cx-q[0])<=16)h=q});if(h)rg(g,h[0],85,26);g.fillStyle=T;g.beginPath();g.arc(cx,85,3,0,7);g.fill();tx(g,`world.at(${Math.round(cx)}, 85) → ${h?h[1]:'null'}`,10,Y);break}
+case'two':{if(m=='ds'){const x=240+55*sn(t*1.1),y=85+45*sn(t*1.5);b(80,85,{c:P});b(x,y);g.strokeStyle=T;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(80,85);g.lineTo(x,y);g.stroke();g.setLineDash([]);tx(g,`distanceTo = ${Math.round(Math.hypot(x-80,y-85))}`,10,Y)}else if(m=='ct'){const px=180+90*sn(t*1.1),py=85+55*sn(t*1.7),ins=Math.abs(px-180)<=32&&Math.abs(py-85)<=32;b(180,85,{w:64,h:64,c:P,a:.7});g.fillStyle=ins?B:'#ff8aa0';g.beginPath();g.arc(px,py,5,0,7);g.fill();tx(g,`contains(${Math.round(px)}, ${Math.round(py)}) = ${ins}`,10,Y)}else{const x=180+120*sn(t*1.2),hit=Math.abs(x-180)<32;b(180,85,{c:P});b(x,85+8*sn(t*3),{c:hit?T:B});tx(g,m=='hit'?`hits(a) = ${hit?'[Sprite2]':'[]'}`:`overlaps = ${hit}`,10,Y)}break}
+case'dy':{const c=t%3,L=m=='create',s=L?cl((c-.5)*4,0,1):c<1.5?1:cl(1-(c-1.5)*4,0,1),ww=G?84:32;if(s>0)b(180,85,{s,a:s});else{g.setLineDash([4,4]);g.strokeStyle=M;g.strokeRect(180-ww/2,70,ww,30);g.setLineDash([])}tx(g,L?`create("frame", "PopupBox") → ${s>0?'new element':'...'}`:m=='exists'?`exists() = ${c<1.5}`:`destroy() → ${c<1.5?'alive':'removed'}`,10,Y);break}
+case'spw':{const n=Math.floor(t*2)%8,f=(t*2)%1;for(let j=0;j<n;j++)b(55+(j*83)%240,35+(j*57)%90,{s:j==n-1?cl(f*5,0,1):1,c:j%2?P:B});tx(g,`spawn("Bullet", x, y)  x ${n}`,10,Y);break}
+case'ld':{const c=t%5,p=cl((c-2.3)/.4,0,1),d=(a,k,col)=>{g.save();g.translate(a,0);[70,180,290].forEach((x,i)=>bx(g,x,60+k*i*15,{c:col}));tx(g,k?'Level2':'Level1',10,20,T);g.restore()};d(-p*360,0,B);if(p>0)d(360-p*360,1,P);tx(g,'world.load("Level2")   score kept: 120',10,Y);break}
+case'fr':{const c=t%4;let x=60+(t*60)%240,s=`dt = ${dt.toFixed(3)}   time = ${t.toFixed(1)}`;if(m=='dt')x=60+(t*90)%240;if(m=='sleep'){x=60+(c<1?c*100:c<3?100:100+(c-3)*100);s=c>1&&c<3?'sleep(2): waiting...':'running'}if(m=='run'){const r=t%5<3.5;x=60+(r?t%5:3.5)*60;s=`running() = ${r}`+(r?'':'  (Stop pressed)')}if(m=='time')tx(g,`${t.toFixed(1)} s`,110,100,B,40);else b(x,85);tx(g,s,10,Y);break}
+case'fin':{const fx=180+90*sn(t*.9),fy=85+30*sn(t*1.3),dn=t%3<2,cc=t%2.4,i=Math.floor(t/1.6),c=t%1.6;if(m=='touch'){if(dn)st.x=fx;b(st.x==null?180:st.x,125,{c:P});if(dn)fg(g,fx,fy);tx(g,`touching() = ${dn}`,10,Y)}else if(m=='tap'){const px=100+(i*67)%160,py=50+(i*41)%70;g.globalAlpha=1-c/1.6;rg(g,px,py,6+c*40,B);g.globalAlpha=1;if(c<.15)fg(g,px,py);tx(g,`tapped() = ${c<.1}`,10,Y,c<.1?B:M)}else if(m=='rel'){if(cc<1)fg(g,180,85);else if(cc<1.8){g.globalAlpha=1-(cc-1)/.8;rg(g,180,85,14+(cc-1)*45,B);g.globalAlpha=1}tx(g,`released() = ${cc>=1&&cc<1.1}`,10,Y,cc>=1&&cc<1.1?B:M)}else{g.strokeStyle=M;g.lineWidth=1;g.beginPath();g.moveTo(fx,0);g.lineTo(fx,CH);g.moveTo(0,fy);g.lineTo(CW,fy);g.stroke();fg(g,fx,fy);tx(g,`input.x() = ${Math.round(fx-180)}   y() = ${Math.round(fy-85)}`,10,Y)}break}
+case'cam':{if(st.cx==null){st.cx=0;st.cy=0}let cx=0,cy=0,z=1,r=0,s='';const px=150*sn(t*.8),py=30*sn(t*1.3),lp=(a,c,k)=>{st.cx+=(a-st.cx)*(1-Math.exp(-k*dt));st.cy+=(c-st.cy)*(1-Math.exp(-k*dt));cx=st.cx;cy=st.cy};
+if(m=='xy'){cx=70*sn(t*.9);cy=35*sn(t*1.3);s='camera.x, camera.y'}else if(m=='zoom'){z=1.1+.8*sn(t*1.1);s='zoom'}else if(m=='rot'){r=(t*30)%360;s='rotation'}else if(m=='follow'){z=1.3;lp(px,py,5);s='follow(player, 5)'}else if(m=='stop'){z=1.3;if(t%6<3){lp(px,py,5);s='follow(player)'}else{cx=st.cx;cy=st.cy;s='stopFollow()'}}else if(m=='move'){const q=[[-90,-20],[80,30],[0,0]][Math.floor(t/1.6)%3];lp(q[0],q[1],4);s=`moveTo(${q[0]}, ${q[1]})`}else if(m=='shake'){const a=t%2<.8?8*(1-(t%2)/.8):0;cx=a*sn(t*70);cy=a*sn(t*53);s='shake(8, 0.8)'}else if(m=='reset'){if(t%4<2){cx=60;cy=20;z=1.5;r=25}s=t%4<2?'camera moved':'reset()'}else{z=1+.6*sn(t*1.2);s=`viewWidth() = ${Math.round(CW/z)}   viewHeight() = ${Math.round(CH/z)}`}
+g.save();g.translate(180,85);g.rotate(-r*Math.PI/180);g.scale(z,z);g.translate(-cx,-cy);g.strokeStyle='#17293a';g.lineWidth=1/z;g.beginPath();for(let k=-400;k<=400;k+=50){g.moveTo(k,-300);g.lineTo(k,300);g.moveTo(-400,k);g.lineTo(400,k)}g.stroke();[[-100,0],[60,-40],[150,30],[-30,60],[220,-50],[-200,-40],[0,-60]].forEach(q=>bx(g,q[0],q[1],{c:P}));bx(g,px,py,{c:T,l:'P'});g.restore();g.fillStyle='#05090d';g.fillRect(0,0,CW,22);g.fillRect(0,144,CW,26);tx(g,`x ${Math.round(cx)}  y ${Math.round(cy)}  zoom ${z.toFixed(1)}  rot ${Math.round(r)}`,10,15,T,11);tx(g,s,10,Y);break}
+case'snd':{let v=1,pl=true,sp=1,hd=0,s='play("Theme")   isPlaying() = true',mu=false;const c=t%4;if(m=='stop'){pl=c<2;s=`stop("Theme")   isPlaying = ${pl}`}else if(m=='pause'){const q=t%5;pl=q<2||q>3.5;s=`isPaused = ${!pl}`}else if(m=='vol'){v=.5+.5*sn(t*1.2);s=`setVolume("Theme", ${v.toFixed(2)})`}else if(m=='speed'){sp=1+.75*sn(t*.8);s=`setSpeed("Theme", ${sp.toFixed(2)})`}else if(m=='fin'){v=cl(c/2,0,1);s='fadeIn("Theme", 2)'}else if(m=='fout'){v=cl(1-c/2,0,1);pl=v>0;s='fadeOut("Theme", 2)'}else if(m=='fade'){v=.15+.85*(.5+.5*sn(t*.9));s=`fade("Theme", ${v.toFixed(2)}, 2)`}else if(m=='mute'){mu=c>1.5&&c<3;s=`isMuted() = ${mu}`}
+if(m=='seek'){const q=t%6;hd=q<3?q*.05:.8+(q-3)*.05;s=`time() = ${(hd*20).toFixed(1)}   duration() = 20.0`;if(q>=3&&q<3.5)s='seek("Theme", 16)'}else{st.hd=((st.hd||0)+(pl?dt*.2*sp:0))%1;hd=st.hd}
+aup(pl,v,sp,mu);if(pl)st.ph=(st.ph||0)+dt*8*sp;const ph=st.ph||0;for(let i=0;i<20;i++){const h=pl?4+(mu?.35:v)*56*Math.abs(sn(ph+i*.8)*sn(i*.5+ph*.6)):4;g.fillStyle=mu?'#3a4a5a':B;g.fillRect(40+i*14,110-h,9,h)}g.fillStyle='#1b2938';g.fillRect(40,126,280,6);g.fillStyle=P;g.fillRect(40,126,280*hd,6);g.beginPath();g.arc(40+280*hd,129,6,0,7);g.fill();tx(g,`volume ${(mu?0:v).toFixed(2)}   speed ${sp.toFixed(2)}x`,10,18);tx(g,s,10,Y);break}
+case'ty':{const c=t%6,fo=c<3,fl=c>=3&&c<3.4,n=Math.min(5,Math.floor(Math.max(0,c-(m=='ph'?1:0))*2.5)),ty='Hello'.slice(0,n),shown=ty?(m=='pw'?'•'.repeat(n):ty):(m=='ph'?'Type your name':'');g.fillStyle='#0e2638';g.fillRect(80,50,200,32);g.strokeStyle=fo?B:'#1b2938';g.lineWidth=1.5;g.strokeRect(80,50,200,32);tx(g,shown+(fo&&t%1<.5?'|':''),92,71,ty?T:M,14);if(fo&&m=='foc'){g.fillStyle='#0b1118';g.fillRect(0,112,CW,34);tx(g,'keyboard',150,134)}if(fl)tx(g,'OK',250,102,B,14);tx(g,m=='sub'?`submitted() = ${fl}`:m=='chg'?`changed() = ${fl}`:m=='foc'?`focused() = ${fo}`:m=='ph'?'placeholder = "Type your name"':m=='pw'?`inputMode = 1   text = "${ty}"`:`text = "${ty}"`,10,Y);break}
+case'gt':{const c=t%2.4,Hd={tap:[[.5,.7]],press:[[.5,1.5]],rel:[[.5,1.2]],long:[[.3,1.2]],dbl:[[.3,.4],[.55,.65]]}[m],F={tap:[.5,.6],press:[.5,1.5],rel:[1.2,1.3],long:[.8,.9],dbl:[.65,.75]}[m],nm={tap:'tapped',press:'pressed',rel:'released',long:'longPressed',dbl:'doubleTapped'}[m],hd=Hd.some(q=>c>=q[0]&&c<q[1]),fl=c>=F[0]&&c<F[1];b(180,80,{s:hd?.93:1,c:hd?'#2d8fc4':B,l:'Play'});if(hd)fg(g,180,86);tx(g,`${nm}() = ${fl}`,10,Y,fl?B:M);break}
+case'anc':{const i=Math.floor(t)%9,ax=(i%3)/2,ay=Math.floor(i/3)/2,wd=220,ht=130,x0=70,y0=18;g.strokeStyle=M;g.lineWidth=1;g.strokeRect(x0,y0,wd,ht);for(let k=0;k<9;k++){g.fillStyle=k==i?T:'#2d4054';g.beginPath();g.arc(x0+(k%3)/2*wd,y0+Math.floor(k/3)/2*ht,3,0,7);g.fill()}bx(g,x0+ax*wd+(ax==0?1:ax==1?0:-1)*43,y0+ay*ht+(ay==0?1:ay==1?0:-1)*21,{G:1,w:70,h:26,l:'Menu'});tx(g,`anchor = ${i}`,10,Y);break}
+case'col':{const h=(t*60)%360,f=n=>{const k=(n+h/30)%12;return Math.round(255*(.6-.4*Math.max(-1,Math.min(k-3,9-k,1))))},r=[f(0),f(8),f(4)],c=`rgb(${r})`,clr=m=='clr'&&t%3>=1.5;if(clr){g.setLineDash([4,4]);g.strokeStyle=M;g.strokeRect(138,70,84,30);g.setLineDash([])}else if(m=='t'){bx(g,180,85,{G:1,l:' '});g.textAlign='center';g.fillStyle=c;g.font='11px '+FN;g.fillText('Button',180,89)}else bx(g,180,85,{G:1,c});tx(g,m=='t'?`setTextColor(${r})`:clr?'clearColor()':`setColor(${r})`,10,Y);break}
+case'': break}}
+function draw(o,dt){const g=o.g;g.setTransform(2,0,0,2,0,0);g.fillStyle='#05090d';g.fillRect(0,0,CW,CH);o.t+=dt;if(o.L&&o.t>=o.L){o.t-=o.L;o.st={}}(o.k=='ex'?EXS:SC)(o,g,o.t,dt);if(o.ev)tlu(o)}
+let on=0,lt=0;function loop(ts){const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;let a=0;open.forEach(o=>{draw(o,dt);if(o.k=='snd'||o.m=='music')a=1});if(!a)thStop();if(open.size)requestAnimationFrame(loop);else on=0}
+$('#a').addEventListener('click',e=>{const p=e.target.closest('.pv');if(!p)return;const tr=p.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dm')){open.delete(nx.o);nx.remove();p.textContent='▶';return}const sp=(MAP[p.dataset.k]||'').split(':');if(p.dataset.k.indexOf('sound:')==0)au();if(!sp[0])return;const r=document.createElement('tr');r.className='dm';r.innerHTML=`<td colspan="${tr.children.length}"><canvas width="720" height="340"></canvas></td>`;tr.after(r);r.o={k:sp[0],m:sp[1],G:SID=='gui',t:0,st:{},g:r.querySelector('canvas').getContext('2d')};open.add(r.o);p.textContent='■';if(!on){on=1;lt=performance.now();requestAnimationFrame(loop)}});
+let CI=0;const tp=[4,'tapped \u2192 world.at \u2192 destroy',[4,5,6]],ho=[10,11,5,12],np=[9,10],nov='PLAYING: no overlap',ad='overlap \u2192 addScore(10), destroy';
+const TL={'start#0':[4.67,[[0,.5,'Play: main() starts',[0,1]],[.5,1,'world.get("Sprite1")',[2]],[1,4.67,'every frame: p.x += 60 * dt',[3,4],1]]],
+'start#1':[2.8,[[0,.3,'Play: script attached to the item',[0]],[.3,2.8,'onUpdate every frame: x += 100 * dt',[1,2],1]]],
+'world#0':[5,Array.from({length:7},(_,k)=>[k*.7,k*.7+.3,'spawn Bullet at p.x, p.y',[0]])],
+'world#1':[5.5,[[0,3.34,'every frame: overlaps(door)? no',[0],1],[3.34,3.6,'true \u2192 world.load("Level2")',[0,1]],[3.6,5.5,'Level2 objects start (onStart)',[]]]],
+'gameobject#0':[4,[[0,1.55,'overlaps(coin)? no',[0],1],[1.55,2,'overlaps \u2192 coin.destroy()',[0,1]],[2,4,'player.sprite = "PlayerHurt"',[3],1]]],
+'input#0':[8,[[0,3,'finger down: object.x = input.x()',[1,2],1],[3.6,4.1,tp[1],tp[2]],[5,5.5,tp[1],tp[2]],[6.4,6.9,tp[1],tp[2]]]],
+'camera#0':[8,[[0,.4,'main(): get Sprite1',[1,2]],[.4,.8,'camera.follow(p, 5)',[3]],[.8,1.2,'camera.zoom = 1.5',[4]],[1.2,3,'frame loop',[5],1],[3,3.4,'tapped \u2192 shake',[5,6]],[3.4,6,'frame loop',[5],1],[6,6.4,'tapped \u2192 shake',[5,6]],[6.4,8,'p.x > 500 \u2192 rotate',[5,7]]]],
+'sound#0':[8,[[0,2,'onStart: master 0.8, fadeIn Theme',[1,2,3]],[2,3.5,'onUpdate: waiting for input',[5,6,7],1],[3.5,4.1,'tapped \u2192 play("Shoot")',[5,6]],[4.1,5,'onUpdate: waiting for input',[5,6,7],1],[5,8,'near the end \u2192 fadeOut',[5,7,8]]]],
+'gui#0':[6,[[0,4,'onUpdate: refresh ScoreText',[1,2,3],1],[4,4.4,'PlayButton tapped \u2192 load',[3,4]],[4.4,6,'Level1 starts',[]]]],
+'gui#1':[7,[[0,1,'waiting for a double tap',[2,8,9],1],[1,1.6,'double tap \u2192 create box + button',[2,3,4,5,6]],[1.6,4.5,'popup open',[8,9],1],[4.5,4.8,'Close tapped \u2192 destroy both',[9,10,11]],[4.8,7,'popup removed',[8,9],1]]],
+'statics#0':[6.5,[[0,.8,'state = MENU',[3,4]],[.8,1.07,nov,np],[1.07,1.34,ad,ho],[1.34,2.84,nov,np],[2.84,3.11,ad,ho],[3.11,4.62,nov,np],[4.62,4.89,ad,ho],[4.89,6.5,nov,np]]]};
+let AC=null,MG=null,TG=null,TT=null;const TH={on:0,i:0,sp:1};
+function au(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination);TG=AC.createGain();TG.gain.value=0;TG.connect(MG)}if(AC.state=='suspended')AC.resume();return AC}
+function nt(f,d,ty,v,dst){const a=au(),o=a.createOscillator(),e=a.createGain(),n=a.currentTime;o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(0,n);e.gain.linearRampToValueAtTime(v,n+.02);e.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(e);e.connect(dst);o.start(n);o.stop(n+d+.05)}
+function thStep(){if(!TH.on){TT=null;return}const f=[261.6,329.6,392,440,392,329.6,293.7,349.2][TH.i%8]*TH.sp;nt(f,.4,'triangle',.5,TG);if(TH.i%4==0)nt(130.8*TH.sp,.9,'sine',.6,TG);TH.i++;TT=setTimeout(thStep,230/TH.sp)}
+function aup(pl,v,sp,mu){au();TH.sp=Math.max(.25,sp);TG.gain.setTargetAtTime(v*.5,AC.currentTime,.03);MG.gain.setTargetAtTime(mu?0:1,AC.currentTime,.02);if(pl&&!TH.on){TH.on=1;if(!TT)thStep()}else if(!pl)TH.on=0}
+function thStop(){TH.on=0;if(TG)TG.gain.setTargetAtTime(0,AC.currentTime,.02)}
+function shoot(){const a=au(),o=a.createOscillator(),e=a.createGain(),n=a.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(900,n);o.frequency.exponentialRampToValueAtTime(120,n+.2);e.gain.setValueAtTime(.25,n);e.gain.exponentialRampToValueAtTime(.001,n+.22);o.connect(e);e.connect(MG);o.start(n);o.stop(n+.25)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)thStop()});
+function tlu(o){const a=o.ev.filter(e=>o.t>=e[0]&&o.t<e[1]),s=new Set();a.forEach(e=>e[2]&&e[3].forEach(i=>s.add(i)));o.ph.style.left=o.t/o.L*100+'%';o.sg.forEach((x,i)=>x.classList.toggle('on',a.includes(o.ev[i])));o.ln.forEach((l,i)=>l.classList.toggle('hl',s.has(i)));o.tt.textContent=a.length?a.map(e=>e[2]).join(' + '):'\u2026'}
+const EX={'start#0':'q60','start#1':'q100','world#0':'bul','world#1':'door','gameobject#0':'coin','input#0':'touch','camera#0':'cam','sound#0':'music','gui#0':'hud','gui#1':'pop','statics#0':'score'};
+function drawW(g,cx,cy,z,r,px,py){g.save();g.translate(180,85);g.rotate(-r*Math.PI/180);g.scale(z,z);g.translate(-cx,-cy);g.strokeStyle='#17293a';g.lineWidth=1/z;g.beginPath();for(let k=-300;k<=900;k+=50){g.moveTo(k,-300);g.lineTo(k,300);g.moveTo(-300,k);g.lineTo(900,k)}g.stroke();for(let k=-3;k<10;k++)bx(g,k*100,((k*37%5+5)%5-2)*25-30,{c:P});bx(g,px,py,{c:T,l:'P'});g.restore();g.fillStyle='#05090d';g.fillRect(0,0,CW,22);g.fillRect(0,144,CW,26)}
+function EXS(o,g,t,dt){const m=o.m,st=o.st,Y=160,b=(x,y,q)=>bx(g,x,y,q||{});switch(m){
+case'q60':case'q100':{const x=40+(t*(m=='q60'?60:100))%280;b(x,85);tx(g,'Sprite1',x-20,62,M,10);tx(g,m=='q60'?'p.x += 60 * world.dt()':'object.x += 100 * dt',10,Y);tx(g,`x = ${Math.round(x)}`,10,18,T);break}
+case'bul':{const py=s=>95+35*sn(s*1.3),n=Math.floor(t/.7);b(50,py(t));for(let k=Math.max(0,n-3);k<=n;k++){const x=50+(t-k*.7)*190;if(x<340)b(x,py(k*.7),{w:14,h:8,c:P})}tx(g,'world.spawn("Bullet", p.x, p.y)',10,Y);break}
+case'door':{const c=t%5.5,px=40+70*c;if(c<3.6){b(300,85,{w:20,h:60,c:P});tx(g,'door',286,125,M,10);b(px,85);tx(g,c>3.34?'overlaps(door) → world.load("Level2")':'Level1',10,Y,c>3.34?B:M)}else{[90,180,270].forEach((x,i)=>b(x,60+i*15,{c:P}));b(60,85);tx(g,'Level2',10,18,T);tx(g,'Level2.world loaded',10,Y,B)}break}
+case'coin':{const c=t%4,px=50+80*c,hit=px>=174;b(px,85,{c:c>=2?'#ff8aa0':B});if(!hit)b(200,85,{w:20,h:20,c:T});tx(g,c>=2?'sprite = "PlayerHurt"':hit?'coin.destroy()':'player.overlaps(coin) = false',10,Y,hit?B:M);break}
+case'touch':{const c=t%8,tt=[5,3.6,6.4],X=[90,180,270],fx=180+90*sn(Math.min(c,3)*1.2);b(fx,135,{c:P});X.forEach((x,j)=>{if(c<tt[j])b(x,45)});if(c<3)fg(g,fx,112);tt.forEach((q,j)=>{const a=c-q;if(a>=0&&a<.5){g.globalAlpha=1-a*2;rg(g,X[j],45,6+a*50,B);g.globalAlpha=1}});tx(g,c<3?'touching() → object.x = input.x()':'tapped() → hit.destroy()',10,Y);break}
+case'cam':{if(st.cx==null)st.cx=0;const c=t%8,px=c*100-100,sc=t%3,sk=sc<.4&&t>1.5,a=sk?8*(1-sc/.4):0,r=px>500?(c-6)*30:0;st.cx+=(px-st.cx)*(1-Math.exp(-5*dt));drawW(g,st.cx+a*sn(t*70),a*sn(t*53),1.5,r,px,0);tx(g,`follow(p, 5)  zoom 1.5  rotation ${Math.round(r)}`,10,15,T,11);tx(g,sk?'input.tapped() → camera.shake(8, 0.3)':px>500?'p.x > 500 → rotation += 30 * dt':'camera follows p',10,Y);break}
+case'music':{const c=t%8,v=c<2?.8*c/2:c<5?.8:.8*(1-(c-5)/3),sh=c>3.5&&c<4.1;st.ph=(st.ph||0)+dt*8;aup(v>.01,v,1,0);if(sh&&!st.s){st.s=1;shoot()}for(let i=0;i<20;i++){const h=4+v*56*Math.abs(sn(st.ph+i*.8)*sn(i*.5+st.ph*.6));g.fillStyle=B;g.fillRect(40+i*14,110-h,9,h)}if(sh)for(let i=0;i<5;i++){const h=10+30*Math.abs(sn(t*30+i));g.fillStyle=T;g.fillRect(150+i*14,110-h,9,h)}g.fillStyle='#1b2938';g.fillRect(40,126,280,6);g.fillStyle=P;g.fillRect(40,126,280*c/8,6);tx(g,`masterVolume 0.8   Theme volume ${v.toFixed(2)}`,10,18);tx(g,c<2?'onStart: sound.fadeIn("Theme", 2)':sh?'input.tapped() → sound.play("Shoot")':c>=5?'near the end → fadeOut("Theme", 3)':'Theme playing',10,Y);break}
+case'hud':{const c=t%6,sc=Math.floor(Math.min(c,4)*2)*5,tap=c>=4&&c<4.4;g.strokeStyle=M;g.lineWidth=1;g.strokeRect(60,12,240,146);if(c<4.5){tx(g,`Score: ${sc}`,76,38,T,16);bx(g,180,125,{G:1,s:tap?.93:1,c:tap?'#2d8fc4':B,l:'Play'});if(tap)fg(g,180,130)}else{[110,180,250].forEach((x,i)=>b(x,70+i*12,{c:P}));tx(g,'Level1',76,34,T,14)}tx(g,c<4?'ScoreText.text = "Score: " + Game.score':c<4.5?'PlayButton.tapped() → world.load("Level1")':'Level1 loaded',10,Y,c>=4&&c<4.5?B:M);break}
+case'pop':{const c=t%7,on=c>=1.6&&c<4.8,rp=(a,x,y)=>{const q=c-a;if(q>=0&&q<.4){g.globalAlpha=1-q/.4;rg(g,x,y,6+q*50,B);g.globalAlpha=1}};g.strokeStyle=M;g.lineWidth=1;g.strokeRect(40,12,280,146);bx(g,100,135,{G:1,l:'Open'});if(on){b(180,75,{w:200,h:100,c:'#1f3a52'});bx(g,180,105,{G:1,w:70,h:24,l:'Close'})}rp(1,100,135);rp(1.25,100,135);rp(4.5,180,105);tx(g,c<1.6?'OpenButton.doubleTapped()':c<4.5?'gui.create("frame") + gui.create("button")':c<4.8?'ok.tapped()':'ok.destroy()   box.destroy()',10,Y);break}
+case'score':{const c=t%6.5,px=50+45*c,cs=[130,210,290],hit=cs.map(x=>px>=x-32&&c>.8),n=hit.filter(Boolean).length,jh=cs.some(x=>c>.8&&px>=x-32&&px<x-20);cs.forEach((x,i)=>{if(!hit[i])b(x,85,{w:20,h:20,c:T})});b(px,85);tx(g,`Game.state = ${c>.8?'PLAYING':'MENU'}`,10,18);tx(g,`Game.score = ${n*10}`,10,Y,T);if(jh)tx(g,'Game.addScore(10)',200,Y,B);break}
+}}
+$('#a').addEventListener('click',e=>{const p=e.target.closest('.rn');if(!p)return;const cb=p.parentNode,cv=cb.querySelector('canvas');if(cv){open.delete(cv.o);cv.remove();cb.querySelector('.tl').remove();cb.querySelectorAll('.hl').forEach(l=>l.classList.remove('hl'));p.textContent='▶ Run';return}if(p.dataset.k=='sound#0')au();const c=document.createElement('canvas'),tl=TL[p.dataset.k],d=document.createElement('div');c.width=720;c.height=340;d.className='tl';d.innerHTML='<div class="tr"><i class="ph"></i>'+tl[1].map(e=>`<b class="sg${e[4]?' rp':''}" style="left:${e[0]/tl[0]*100}%;width:${(e[1]-e[0])/tl[0]*100}%"></b>`).join('')+'</div><div class="tt"></div>';cb.append(c,d);c.o={k:'ex',m:EX[p.dataset.k],G:0,t:0,st:{},g:c.getContext('2d'),L:tl[0],ev:tl[1],ph:d.querySelector('.ph'),sg:[...d.querySelectorAll('.sg')],tt:d.querySelector('.tt'),ln:[...cb.querySelectorAll('.ln')]};open.add(c.o);p.textContent='■ Stop';if(!on){on=1;lt=performance.now();requestAnimationFrame(loop)}});
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
