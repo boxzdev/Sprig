@@ -70,11 +70,22 @@ const S=[
 ['h','Ways to run code'],
 ['t',['Style','Runs'],`«public static void main(String[] args)»|Once at Play. Loop with «while (world.frame())». New scripts are named «Script». A class named «Script» (or «Main») is used first.
 «void onStart()»|Once at Play.
-«void onUpdate(double dt)»|Every frame until Stop. «dt» is seconds since the last frame.`],
-['l',['Any class that defines «onStart» or «onUpdate» runs. «extends Script» is optional.','Attach a script to a world item: tap the item, then tap the **Script** row in Properties, or long-press the item and choose **Attach script...**. The item is then «object» inside the script.','A script with no item attached runs once on its own.']],
+«void onUpdate(double dt)»|Every frame until Stop. «dt» is seconds since the last frame.
+«void onCollide(GameObject other)»|Once when the item this script is attached to **starts touching** another item.
+«void onCollideEnd(GameObject other)»|Once when they **stop touching** (or when the other item is destroyed).`],
+['l',['Any class that defines «onStart» or «onUpdate» runs. «extends Script» is optional. «onCollide» and «onCollideEnd» only work in a script attached to an item.','Attach a script to a world item: tap the item, then tap the **Script** row in Properties, or long-press the item and choose **Attach script...**. The item is then «object» inside the script.','A script with no item attached runs once on its own.','A loop must end a frame now and then: «while (world.frame())» does it for you, and «world.sleep(0.01)» also works. A loop that runs for more than a few seconds without ending a frame is stopped by the **Endless loop limit** setting.']],
 ['c',`public class Mover {
     void onUpdate(double dt) {
         object.x += 100 * dt;
+    }
+}`],
+['p','Collision events fire for both items when both have a script. They use the same touching test as «overlaps» (rotation and scale count), checked once per frame after «onUpdate» and the smooth moves:'],
+['c',`public class Coin {
+    void onCollide(GameObject other) {
+        if (other.name.equals("Hero")) {
+            save.set("coins", save.getInt("coins", 0) + 1);
+            object.destroy();
+        }
     }
 }`]]},
 {g:'Basics',id:'names',t:'Names of items',b:[
@@ -95,7 +106,9 @@ frame()|boolean|Ends the frame, draws, keeps 60 fps. «false» after Stop.
 dt()|double|Seconds the last frame took.
 time()|double|Seconds since Play.
 running()|boolean|«false» after Stop.
-sleep(double seconds)|void|Waits while the game keeps running.`],
+sleep(double seconds)|void|Waits while the game keeps running.
+timer(double seconds)|Timer|A timer that fires once after the seconds (see Timers).
+repeat(double seconds)|Timer|A timer that fires again and again (see Timers).`],
 ['h','Spawning'],
 ['p','«world.spawn("Name", x, y)» looks for:'],
 ['l',['A **placed item** with that name. It is copied, script included, and the copy’s «onStart» / «onUpdate» run.','Otherwise a **Sprite or Object file** with that name anywhere in the project.']],
@@ -108,7 +121,33 @@ sleep(double seconds)|void|Waits while the game keeps running.`],
     world.load("Level2");
 }`],
 ['h','Layers'],
-['p','Each object has a layer number (default 0). Higher numbers are drawn in front. In the View, tap an item and tap its **Layer** row (Behavior category) in Properties, or set «obj.layer = 3» in a script.']]},
+['p','Each object has a layer number (default 0). Higher numbers are drawn in front. In the View, tap an item and tap its **Layer** row (Behavior category) in Properties, or set «obj.layer = 3» in a script.'],
+['h','Timers'],
+['p','Instead of adding up «dt» yourself, make a timer and ask it in «onUpdate». Timers run on the game clock («world.time()»).'],
+['c',`public class Spawner {
+    Timer wave = world.repeat(2.0);      // fires every 2 seconds
+    Timer bonus = world.timer(10.0);     // fires once, after 10 seconds
+
+    void onUpdate(double dt) {
+        if (wave.done()) {
+            world.spawn("Enemy", 0, 0);
+        }
+        if (bonus.done()) {
+            world.spawn("Coin", 50, 50);
+        }
+    }
+}`],
+['a',`done()|boolean|«true» when the time is up: once for «world.timer», once per period for «world.repeat». A slow frame never fires twice, missed periods are skipped.
+running()|boolean|«true» while it is counting (not finished, stopped or paused).
+remaining()|double|Seconds left until it fires.
+elapsed()|double|Seconds since it started, or since it last fired.
+progress()|double|0 at the start, 1 when the time is up. Handy for bars.
+interval()|double|The length of one period.
+reset()|void|Counts again from now (also brings back a finished one-shot timer).
+reset(double seconds)|void|The same, with a new length.
+stop()|void|Stops it for good until «reset()».
+pause() / resume()|void|Holds the time that is left, then carries on.`,null,'timer'],
+['p','The seconds must be 0 or more. A timer made with 0 seconds fires on the next check.']]},
 {g:'API',id:'gameobject',t:'GameObject',b:[
 ['p','Every sprite or object in a world. In an attached script it is available as «object».'],
 ['h','Fields'],
@@ -126,11 +165,32 @@ width, height|double|Size before scale. Read only.`,F3],
 contains(double x, double y)|boolean|Point is inside the box.
 distanceTo(GameObject o)|double|Distance between centres.
 destroy()|void|Removes it; its script stops.
-exists()|boolean|«false» once destroyed.`],
+exists()|boolean|«false» once destroyed.
+moveTo(double x, double y, double seconds)|void|Glides to a position (see Moving smoothly).
+moveTo(double x, double y, double seconds, String easing)|void|The same with an easing.
+scaleTo(double scale, double seconds)|void|Changes «scale» smoothly. Also with an easing as the last argument.
+rotateTo(double rotation, double seconds)|void|Turns smoothly to a rotation in degrees. Also with an easing.
+fadeTo(double transparency, double seconds)|void|Changes «transparency» smoothly (0 solid, 1 invisible). Also with an easing.
+tweening()|boolean|«true» while a smooth move, scale, turn or fade is still running on this item.
+stopTweens()|void|Stops them where they are.`],
 ['c',`if (player.overlaps(coin)) {
     coin.destroy();
 }
-player.sprite = "PlayerHurt";`]]},
+player.sprite = "PlayerHurt";`],
+['h','Moving smoothly'],
+['p','«moveTo», «scaleTo», «rotateTo» and «fadeTo» start a smooth change and return at once: the game keeps running and the value changes a little every frame until it reaches the end. They are the easy way to make things glide instead of jump.'],
+['c',`object.moveTo(200, 100, 1.5);              // glide there in 1.5 seconds
+object.moveTo(0, 0, 0.8, "bounce");        // arrive with a bounce
+object.fadeTo(1, 0.5);                     // fade out in half a second
+object.scaleTo(2, 0.3, "back");            // grow with a little overshoot
+if (!object.tweening()) { object.destroy(); }`],
+['t',['Easing','Feels like'],`«"linear"»|Even speed (the default).
+«"in"»|Starts slow, ends fast.
+«"out"»|Starts fast, slows down at the end.
+«"inOut"»|Slow, fast, slow.
+«"back"»|Overshoots the end a little, then settles.
+«"bounce"»|Bounces at the end like a dropped ball.`],
+['l',['Each property (position x, y, scale, rotation, transparency) has one smooth change at a time: a new «moveTo» replaces the running one, and the others keep going. Seconds of 0 jump at once.','If a script also changes the same value every frame, the two fight, so use one or the other.','A smooth change runs after «onUpdate» in every frame, and it ends when the item is destroyed or another world is loaded. A rotation of 90 turns the plain way, so «rotateTo(360, 1)» is a full turn.','An unknown easing, a value that is not a number or negative seconds give an error in OUTPUT.']]]},
 {g:'API',id:'input',t:'input',b:[
 ['p','Touch input. Positions are in world coordinates.'],
 ['a',`touching()|boolean|A finger is on the screen.
@@ -281,6 +341,39 @@ exists()|boolean|«false» after «destroy()».`],
         }
     }
 }`]]},
+{g:'API',id:'save',t:'save',b:[
+['p','«save» keeps numbers, text and true/false after the game is closed, for scores, settings and progress. Each value has a key (a name you choose).'],
+['c',`public class Score {
+    int score;
+
+    void onStart() {
+        score = save.getInt("score", 0);         // 0 the first time
+    }
+
+    void onUpdate(double dt) {
+        if (input.tapped()) {
+            score++;
+            save.set("score", score);
+            if (score > save.getInt("best", 0)) {
+                save.set("best", score);
+            }
+        }
+    }
+}`],
+['a',`save.set(String key, Object value)|void|Stores a number, text or «true» / «false». «null» removes the key.
+save.get(String key)|Object|The stored value, or «null» if there is none.
+save.get(String key, Object fallback)|Object|The stored value, or the fallback.
+save.getInt(String key, int fallback)|int|The value as a whole number (rounded), or the fallback.
+save.getDouble(String key, double fallback)|double|The value as a number, or the fallback.
+save.getString(String key, String fallback)|String|The value as text, or the fallback.
+save.getBoolean(String key, boolean fallback)|boolean|«true» / «false», or the fallback.
+save.has(String key)|boolean|«true» if something is stored under the key.
+save.remove(String key)|void|Forgets one key.
+save.clear()|void|Forgets everything.
+save.keys()|List|Every key, in alphabetical order.
+save.flush()|void|Writes to the device now (this also happens by itself).`],
+['h','Good to know'],
+['l',['The values are written to the device at most once a second, and when the game stops or goes to the background.','In Sprig, Play keeps its values in a hidden file of the project (not exported). The exported app keeps its own, which stays when the game is updated. Use **Settings > Project > Clear saved data** to start over while testing.','A key can’t be empty and a number can’t be «NaN» (that gives an error in OUTPUT).']]]},
 {g:'Language',id:'output',t:'Output and errors',b:[
 ['p','«System.out.println(x)» and «print(x)» write to the OUTPUT panel. Errors appear there as «File.java line 12: message».']]},
 {g:'Language',id:'statics',t:'Statics and enums',b:[
@@ -323,12 +416,15 @@ Sound file|**Sound**: Audio, Volume, Loop. **Actions**: Play, Stop, Remove audio
 ['p','Select an item (or its «.sprite» / «.object» file), then tap **Image** under **Texture** and choose a picture. Every copy of that Sprite or Object in every world shows it.'],
 ['l',['The picture is copied into the project’s «assets» folder, so it works even if you delete the original.','A Sprite’s **Color** tints the picture (white leaves it as is). **Transparency** fades it.','**Remove texture** goes back to the plain square. Big pictures are shrunk to 1024 px on the longest side when drawn.']]]},
 {g:'Editor',id:'editor',t:'Editor and settings',b:[
-['l',['**Duplicate / Copy / Paste:** in the **Actions** category of Properties. Paste puts the copy in the middle of the screen (world) or slightly offset (GUI).','**Toolbar:** Play first, then Select / Move / Rotate / Scale. GUI tools appear after them in the GUI tab.','**Autocomplete** lists members after a dot («world.», «object.», «Math.»). Tab takes the top one on a hardware keyboard.','Typing «onStart», «onUpdate» or «main» on an empty line offers a ready-made method.','**Editing camera:** pan and zoom work only while editing. During Play use the «camera» API.','**Grid:** one square is 50 world units; new Sprites and Objects are one square big. The grid button next to the eye button shows or hides it, and it is always hidden while the game runs.']],
+['l',['**Duplicate / Copy / Paste:** in the **Actions** category of Properties. Paste puts the copy in the middle of the screen (world) or slightly offset (GUI).','**Toolbar:** Play first, then Select / Move / Rotate / Scale. GUI tools appear after them in the GUI tab.',['**Autocomplete** appears as you type. After a dot it lists members («world.», «object.», «Math.»). Tap an entry to insert it. Tab takes the top one on a hardware keyboard. It is smarter than a plain word list:',['It follows chains: after «world.spawn("Coin", 0, 0).» it lists the members of the new object, and the same works for «world.get(...)», «gui.create(...)», strings and your own methods.','It matches camel humps and the middle of a name: «dT» finds «distanceTo», «ransp» finds «transparency».','Your own variables come first, with their types, and names you use most in the file are listed before rarely used ones.','After «new » it lists only classes, with «()» ready.','On an empty line inside a method, «for», «foreach», «if», «while», «switch» and «try» offer a ready-made block.']],'Typing «onStart», «onUpdate» or «main» on an empty line offers a ready-made method.',['**Errors and warnings** are underlined while you type, like in a desktop editor. A **red** line is an error, a **yellow** line is a warning. The line number turns red or yellow too, and tapping a line shows its message under the word.',['Red: a missing «;», a bracket that is missing or in the wrong place, a string or comment that is never closed, a name that «world», «input», «camera», «gui», «sound» or an item does not have («world.spwan» says “did you mean spawn?”), and a call with the wrong number of arguments.','Yellow: a name that is not declared anywhere, «=» inside an «if» or «while» condition, comparing a String with «==», and a variable that is declared but never used.','It checks only this file’s text plus the names found in your other scripts, it never runs the code, and it can miss mistakes or flag a fragment that is fine, so the OUTPUT window still has the last word.']],'**Editing camera:** pan and zoom work only while editing. During Play use the «camera» API.','**Grid:** one square is 50 world units; new Sprites and Objects are one square big. The grid button next to the eye button shows or hides it, and it is always hidden while the game runs.']],
 ['h','Settings (gear in the toolbar)'],
 ['t',['Setting','What it does'],`Font size|Code size in the script editor, 10 - 24.
 Auto-complete|Suggestion list on or off.
+Show errors|Turns the red and yellow lines in the script editor on or off.
 Word wrap|Long lines wrap or scroll sideways.
 Show grid / Show item names|Whether the View starts with them on.
+Frame rate|Tap to change how fast **Play** runs: **60 FPS** (default), **30 FPS** (saves battery) or **Device**, which follows the screen’s refresh rate (for example 90 or 120 FPS). A game that draws a lot may not reach a high rate.
+Endless loop limit|Stops a game whose script runs this long without ending a frame: **5 seconds** (default), **10**, **30** or **Off**. A loop such as «while (true) { }» stops with a message in OUTPUT that names the line. **Stop** always ends a running loop, even when this is Off. Exported games have no limit.
 Show FPS|Frame counter at the top left while the game runs.
 Show memory / CPU|RAM («RAM 180 MB») and processor use («CPU 23%»).
 Show temperature|Battery temperature («TEMP 34.5°C»).
@@ -341,20 +437,22 @@ Clear OUTPUT on Play|Empties OUTPUT every time you press Play.`]]},
 Name|Name of the exported app. Does not rename the project.
 Version|Version name shown for the app, for example «1.0».
 Build number|Version code. Raise it for each build so a newer APK installs over an older one. Never raised automatically.
-Package|Unique app id, for example «com.sprig.game.name». Lower case letters, digits and dots, at least two parts, and not Sprig’s own.`],
-['p','**Build** saves these and opens the Export APK window, which builds right away with a progress bar and the output of every step. When it finishes, **Share** sends the APK, **Install** installs it, and a copy is saved in «Downloads/Sprig». The **Info** box shows project size and the time of the last build.']]}
+Package|Unique app id, for example «com.sprig.game.name». Lower case letters, digits and dots, at least two parts, and not Sprig’s own.
+Orientation|Tap to change: **Auto** follows the device, **Portrait** keeps the exported game upright, **Landscape** keeps it sideways (both turn when the device is turned upside down). It applies to the exported APK; Play inside Sprig is not locked.
+Frame rate|Tap to change: **60 FPS** (default), **30 FPS** or **Device** (follows the screen of whoever plays, for example 120 FPS on a 120 Hz screen). It applies to the exported APK, because Play in Sprig uses the Frame rate in Settings > Editor. «world.dt()» always holds the real time of the last frame, so movement written with «dt» stays the same speed at every frame rate.`],
+['p','**Build** saves these and opens the Export APK window, which builds right away with a progress bar and the output of every step. When it finishes, **Share** sends the APK, **Install** installs it, and a copy is saved in «Downloads/Sprig». The **Info** box shows project size and the time of the last build. **Clear saved data** deletes the values that «save.set» stored while you tested with Play.']]}
 ];
 const $=s=>document.querySelector(s),E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const I=s=>E(s).replace(/«(.+?)»/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const K=/\b(public|static|final|void|class|enum|extends|new|if|else|while|for|return|null|true|false|int|double|boolean|String|case|switch)\b/;
 function H(c){return E(c).replace(/(\/\/.*$)|("[^"]*")|\b(world|input|camera|sound|gui|object)\b(?=\.)|\b(public|static|final|void|class|enum|extends|new|if|else|while|for|return|null|true|false|int|double|boolean|String|case|switch)\b|\b(\d+\.?\d*)\b/gm,(m,a,b,o,k,n)=>a?`<span class="c">${m}</span>`:b?`<span class="s">${m}</span>`:o?`<span class="o">${m}</span>`:k?`<span class="k">${m}</span>`:`<span class="n">${m}</span>`)}
 const rows=r=>r.split('\n').map(l=>l.split('|'));
-function tbl(h,r,a){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}${a?'<th>Demo</th>':''}</tr>${rows(r).map(c=>{const k=a?SID+':'+(c[0].match(/^[\w.]+/)||[''])[0]:'';return `<tr>${c.map((x,i)=>`<td>${a&&i<2?'<code>'+E(x)+'</code>':I(x)}</td>`).join('')}${a?`<td>${MAP[k]?`<button class="pv" data-k="${k}" aria-label="Play demo">▶</button>`:''}</td>`:''}</tr>`}).join('')}</table></div>`}
+function tbl(h,r,a,sid){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}${a?'<th>Demo</th>':''}</tr>${rows(r).map(c=>{const k=a?(sid||SID)+':'+(c[0].match(/^[\w.]+/)||[''])[0]:'';return `<tr>${c.map((x,i)=>`<td>${a&&i<2?'<code>'+E(x)+'</code>':I(x)}</td>`).join('')}${a?`<td>${MAP[k]?`<button class="pv" data-k="${k}" aria-label="Play demo">▶</button>`:''}</td>`:''}</tr>`}).join('')}</table></div>`}
 function blk(b){const[t,x,y]=b;
 if(t=='p')return `<p>${I(x)}</p>`;if(t=='h')return `<h2>${I(x)}</h2>`;
-if(t=='l')return `<ul>${x.map(i=>`<li>${I(i)}</li>`).join('')}</ul>`;
+if(t=='l')return `<ul>${x.map(i=>Array.isArray(i)?`<li>${I(i[0])}<ul>${i[1].map(j=>`<li>${I(j)}</li>`).join('')}</ul></li>`:`<li>${I(i)}</li>`).join('')}</ul>`;
 if(t=='c'){const k=SID+'#'+CI++;return `<div class="cb"><pre>${H(x).split('\n').map(l=>`<span class="ln">${l}</span>`).join('')}</pre><button data-c>Copy</button>${EX[k]?`<button class="rn" data-k="${k}">▶ Run</button>`:''}</div>`}
-if(t=='t')return tbl(x,y);if(t=='a')return tbl(y||A3,x,1)}
+if(t=='t')return tbl(x,y);if(t=='a')return tbl(y||A3,x,1,b[3])}
 function nav(cur){let g='',h='';S.forEach(s=>{if(s.g!=g){g=s.g;h+=`<h4>${g}</h4>`}h+=`<a href="#${s.id}" class="${s.id==cur?'on':''}">${s.t}</a>`});$('#nav').innerHTML=h}
 function show(){const id=location.hash.slice(1)||'start',i=Math.max(0,S.findIndex(s=>s.id==id)),s=S[i];
 nav(s.id);SID=s.id;CI=0;open.clear();const p=S[i-1],n=S[i+1];
@@ -455,7 +553,35 @@ gui:moveTo=mv:xy
 gui:setSize=sz
 gui:anchorTo=anc
 gui:destroy=dy:destroy
-gui:exists=dy:exists`.split('\n').reduce((a,l)=>{const[k,v]=l.split('=');a[k]=v;return a},{});
+gui:exists=dy:exists
+world:timer=tm:once
+world:repeat=tm:rep
+timer:done=tm:done
+timer:running=tm:run
+timer:remaining=tm:rem
+timer:elapsed=tm:el
+timer:progress=tm:pr
+timer:interval=tm:iv
+timer:reset=tm:reset
+timer:stop=tm:stop
+timer:pause=tm:pause
+gameobject:moveTo=ease:all
+gameobject:scaleTo=sc
+gameobject:rotateTo=rot
+gameobject:fadeTo=al
+gameobject:tweening=ease:tw
+gameobject:stopTweens=ease:stop
+save:save.set=sv:set
+save:save.get=sv:get
+save:save.getInt=sv:get
+save:save.getDouble=sv:get
+save:save.getString=sv:get
+save:save.getBoolean=sv:get
+save:save.has=sv:has
+save:save.remove=sv:rm
+save:save.clear=sv:clr
+save:save.keys=sv:keys
+save:save.flush=sv:flush`.split('\n').reduce((a,l)=>{const[k,v]=l.split('=');a[k]=v;return a},{});
 let SID='';const open=new Set(),B='#5cc8ff',P='#8fa6ff',T='#e8f1f8',M='#8ba0b3',CW=360,CH=170,FN='"IBM Plex Mono",monospace',sn=Math.sin,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tx=(g,s,x,y,c,z)=>{g.fillStyle=c||M;g.font=(z||12)+'px '+FN;g.textAlign='left';g.fillText(s,x,y)};
 const rg=(g,x,y,r,c)=>{g.strokeStyle=c||T;g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
@@ -489,7 +615,7 @@ case'gt':{const c=t%2.4,Hd={tap:[[.5,.7]],press:[[.5,1.5]],rel:[[.5,1.2]],long:[
 case'anc':{const i=Math.floor(t)%9,ax=(i%3)/2,ay=Math.floor(i/3)/2,wd=220,ht=130,x0=70,y0=18;g.strokeStyle=M;g.lineWidth=1;g.strokeRect(x0,y0,wd,ht);for(let k=0;k<9;k++){g.fillStyle=k==i?T:'#2d4054';g.beginPath();g.arc(x0+(k%3)/2*wd,y0+Math.floor(k/3)/2*ht,3,0,7);g.fill()}bx(g,x0+ax*wd+(ax==0?1:ax==1?0:-1)*43,y0+ay*ht+(ay==0?1:ay==1?0:-1)*21,{G:1,w:70,h:26,l:'Menu'});tx(g,`anchor = ${i}`,10,Y);break}
 case'col':{const h=(t*60)%360,f=n=>{const k=(n+h/30)%12;return Math.round(255*(.6-.4*Math.max(-1,Math.min(k-3,9-k,1))))},r=[f(0),f(8),f(4)],c=`rgb(${r})`,clr=m=='clr'&&t%3>=1.5;if(clr){g.setLineDash([4,4]);g.strokeStyle=M;g.strokeRect(138,70,84,30);g.setLineDash([])}else if(m=='t'){bx(g,180,85,{G:1,l:' '});g.textAlign='center';g.fillStyle=c;g.font='11px '+FN;g.fillText('Button',180,89)}else bx(g,180,85,{G:1,c});tx(g,m=='t'?`setTextColor(${r})`:clr?'clearColor()':`setColor(${r})`,10,Y);break}
 case'': break}}
-function draw(o,dt){const g=o.g;g.setTransform(2,0,0,2,0,0);g.fillStyle='#05090d';g.fillRect(0,0,CW,CH);o.t+=dt;if(o.L&&o.t>=o.L){o.t-=o.L;o.st={}}(o.k=='ex'?EXS:SC)(o,g,o.t,dt);if(o.ev)tlu(o)}
+function draw(o,dt){const g=o.g;g.setTransform(2,0,0,2,0,0);g.fillStyle='#05090d';g.fillRect(0,0,CW,CH);o.t+=dt;if(o.L&&o.t>=o.L){o.t-=o.L;o.st={}}(o.k=='ex'?EXS:/^(tm|ease|sv)$/.test(o.k)?SC2:SC)(o,g,o.t,dt);if(o.ev)tlu(o)}
 let on=0,lt=0;function loop(ts){const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;let a=0;open.forEach(o=>{draw(o,dt);if(o.k=='snd'||o.m=='music')a=1});if(!a)thStop();if(open.size)requestAnimationFrame(loop);else on=0}
 $('#a').addEventListener('click',e=>{const p=e.target.closest('.pv');if(!p)return;const tr=p.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dm')){open.delete(nx.o);nx.remove();p.textContent='▶';return}const sp=(MAP[p.dataset.k]||'').split(':');if(p.dataset.k.indexOf('sound:')==0)au();if(!sp[0])return;const r=document.createElement('tr');r.className='dm';r.innerHTML=`<td colspan="${tr.children.length}"><canvas width="720" height="340"></canvas></td>`;tr.after(r);r.o={k:sp[0],m:sp[1],G:SID=='gui',t:0,st:{},g:r.querySelector('canvas').getContext('2d')};open.add(r.o);p.textContent='■';if(!on){on=1;lt=performance.now();requestAnimationFrame(loop)}});
 let CI=0;const tp=[4,'tapped \u2192 world.at \u2192 destroy',[4,5,6]],ho=[10,11,5,12],np=[9,10],nov='PLAYING: no overlap',ad='overlap \u2192 addScore(10), destroy';
@@ -512,8 +638,18 @@ function aup(pl,v,sp,mu){au();TH.sp=Math.max(.25,sp);TG.gain.setTargetAtTime(v*.
 function thStop(){TH.on=0;if(TG)TG.gain.setTargetAtTime(0,AC.currentTime,.02)}
 function shoot(){const a=au(),o=a.createOscillator(),e=a.createGain(),n=a.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(900,n);o.frequency.exponentialRampToValueAtTime(120,n+.2);e.gain.setValueAtTime(.25,n);e.gain.exponentialRampToValueAtTime(.001,n+.22);o.connect(e);e.connect(MG);o.start(n);o.stop(n+.25)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)thStop()});
+const EA={linear:p=>p,in:p=>p*p,out:p=>1-(1-p)*(1-p),inOut:p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,back:p=>1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2),bounce:p=>{const n=7.5625,d=2.75;return p<1/d?n*p*p:p<2/d?n*(p-=1.5/d)*p+.75:p<2.5/d?n*(p-=2.25/d)*p+.9375:n*(p-=2.625/d)*p+.984375}};
+function SC2(o,g,t,dt){const m=o.m,Y=160,b=(x,y,q)=>bx(g,x,y,q||{});switch(o.k){
+case'tm':{const c=t%6;let pr,s,f=0;if(m=='rep'||m=='done'||m=='iv'){pr=(t%2)/2;f=(t%2)<.3;s=m=='iv'?'interval() = 2.0':m=='done'?`done() = ${f}`:'world.repeat(2.0)  fires every 2 seconds'}else if(m=='reset'){pr=(c<2?c:c-2)/3;s=c<2?'counting...':'reset()  counts again from now'}else if(m=='stop'){pr=Math.min(c,2)/3;s=c<2?'counting...':'stop()  running() = false'}else if(m=='pause'){const e=c<1.5?c:c<3.5?1.5:c-2;pr=Math.min(1,e/3);s=c>=1.5&&c<3.5?'pause()  time is held':'counting'}else{const e=Math.min(3,c);pr=e/3;f=c>=3&&c<3.4;s=m=='run'?`running() = ${c<3}`:m=='rem'?`remaining() = ${(3-e).toFixed(1)}`:m=='el'?`elapsed() = ${e.toFixed(1)}`:m=='pr'?`progress() = ${pr.toFixed(2)}`:'world.timer(3)  fires once'}g.fillStyle='#1b2938';g.fillRect(40,75,280,20);g.fillStyle=f?T:B;g.fillRect(40,75,280*pr,20);if(f){rg(g,180,40,14,B);tx(g,'done',166,45,B,11)}tx(g,s,10,Y);break}
+case'ease':{const c=t%3,p=Math.min(1,c/1.5),ks=Object.keys(EA);if(m=='all'){ks.forEach((k,i)=>{tx(g,k,8,28+i*24,M,10);b(60+EA[k](p)*240,24+i*24,{w:14,h:14,c:i>3?P:B})});tx(g,'moveTo(x, y, 1.5, easing)',10,Y)}else if(m=='tw'){b(60+EA.out(p)*240,85);tx(g,`tweening() = ${p<1}`,10,Y)}else{b(60+Math.min(p,.5)*240,85);tx(g,c<.75?'moving...':'stopTweens()  stays where it is',10,Y)}break}
+case'sv':{const c=t%6,K=[['best','25'],['name','"Ana"'],['score','10']];let vis=[1,1,1],hi=-1,s='';if(m=='set'){vis=[1,1,c>1.2?1:0];hi=c>1.2&&c<2.4?2:-1;s='save.set("score", 10)'}else if(m=='get'){hi=c>1&&c<3?2:-1;s=`save.getInt("score", 0) \u2192 ${c>1?10:'...'}`}else if(m=='has'){const k=Math.floor(c/2)%2;hi=k==0?0:-1;s=k==0?'has("best") = true':'has("lives") = false'}else if(m=='rm'){vis=[c<1.5?1:0,1,1];hi=c<1.5?0:-1;s='remove("best")'}else if(m=='clr'){vis=c<1.5?[1,1,1]:[0,0,0];s='clear()'}else if(m=='keys'){hi=Math.floor(c*1.2)%3;s='keys() \u2192 [best, name, score]'}else{hi=c>1.5&&c<2.5?3:-1;s='flush()  written to the device now'}g.strokeStyle=M;g.lineWidth=1;g.strokeRect(190,12,150,128);tx(g,'saved data',200,30,M,10);K.forEach((q,i)=>{if(vis[i]){bx(g,265,56+i*32,{w:130,h:24,c:i==hi?B:'#0e2638'});tx(g,q[0]+' = '+q[1],205,60+i*32,i==hi?'#000':T)}});if(hi==3)rg(g,265,88,75,B);const gt=m=='get'&&c>1;tx(g,gt?'v = 10':'game',40,gt?90:60,gt?B:M,gt?34:12);tx(g,s,10,Y);break}
+}}
+TL['start#2']=[4,[[0,1.55,'Hero walks right',[]],[1.55,2.1,'onCollide(other = Hero) fires once',[1,2]],[2.1,2.6,'save.set("coins", ...)',[3]],[2.6,3.1,'object.destroy()',[4]],[3.1,4,'coin gone',[]]]];
+TL['world#2']=[12,(()=>{const e=[[0,.3,'timers created',[1,2]]];let p=.3;for(let k=1;k<=5;k++){e.push([p,2*k,'onUpdate: wave.done()? bonus.done()?',[5,8],1]);e.push([2*k,2*k+.3,k==5?'wave + bonus fire: Enemy and Coin':'wave fires: spawn Enemy',k==5?[5,6,8,9]:[5,6]]);p=2*k+.3}e.push([p,12,'waiting',[5,8],1]);return e})()];
+TL['gameobject#1']=[9,[[0,1.5,'moveTo: glide for 1.5 s',[0]],[1.5,2.2,'arrived',[]],[2.2,3,'moveTo with "bounce"',[1]],[4.4,4.9,'fadeTo(1, 0.5)',[2]],[6.6,6.9,'scaleTo(2, 0.3, "back")',[3]],[6.9,7.5,'tweening() = false \u2192 destroy()',[4]]]];
+TL['save#0']=[8,[[0,.8,'onStart: read the saved score',[3,4,5]],[2.5,3.1,'tapped: score++, save.set("score")',[8,9,10,11]],[4,4.6,'tapped: score++, save.set("score")',[8,9,10,11]],[5.5,6.4,'tapped: new best, save.set("best")',[8,9,10,11,12,13]]]];
 function tlu(o){const a=o.ev.filter(e=>o.t>=e[0]&&o.t<e[1]),s=new Set();a.forEach(e=>e[2]&&e[3].forEach(i=>s.add(i)));o.ph.style.left=o.t/o.L*100+'%';o.sg.forEach((x,i)=>x.classList.toggle('on',a.includes(o.ev[i])));o.ln.forEach((l,i)=>l.classList.toggle('hl',s.has(i)));o.tt.textContent=a.length?a.map(e=>e[2]).join(' + '):'\u2026'}
-const EX={'start#0':'q60','start#1':'q100','world#0':'bul','world#1':'door','gameobject#0':'coin','input#0':'touch','camera#0':'cam','sound#0':'music','gui#0':'hud','gui#1':'pop','statics#0':'score'};
+const EX={'start#2':'collide','world#2':'tmr','gameobject#1':'twn','save#0':'sav','start#0':'q60','start#1':'q100','world#0':'bul','world#1':'door','gameobject#0':'coin','input#0':'touch','camera#0':'cam','sound#0':'music','gui#0':'hud','gui#1':'pop','statics#0':'score'};
 function drawW(g,cx,cy,z,r,px,py){g.save();g.translate(180,85);g.rotate(-r*Math.PI/180);g.scale(z,z);g.translate(-cx,-cy);g.strokeStyle='#17293a';g.lineWidth=1/z;g.beginPath();for(let k=-300;k<=900;k+=50){g.moveTo(k,-300);g.lineTo(k,300);g.moveTo(-300,k);g.lineTo(900,k)}g.stroke();for(let k=-3;k<10;k++)bx(g,k*100,((k*37%5+5)%5-2)*25-30,{c:P});bx(g,px,py,{c:T,l:'P'});g.restore();g.fillStyle='#05090d';g.fillRect(0,0,CW,22);g.fillRect(0,144,CW,26)}
 function EXS(o,g,t,dt){const m=o.m,st=o.st,Y=160,b=(x,y,q)=>bx(g,x,y,q||{});switch(m){
 case'q60':case'q100':{const x=40+(t*(m=='q60'?60:100))%280;b(x,85);tx(g,'Sprite1',x-20,62,M,10);tx(g,m=='q60'?'p.x += 60 * world.dt()':'object.x += 100 * dt',10,Y);tx(g,`x = ${Math.round(x)}`,10,18,T);break}
@@ -526,6 +662,10 @@ case'music':{const c=t%8,v=c<2?.8*c/2:c<5?.8:.8*(1-(c-5)/3),sh=c>3.5&&c<4.1;st.p
 case'hud':{const c=t%6,sc=Math.floor(Math.min(c,4)*2)*5,tap=c>=4&&c<4.4;g.strokeStyle=M;g.lineWidth=1;g.strokeRect(60,12,240,146);if(c<4.5){tx(g,`Score: ${sc}`,76,38,T,16);bx(g,180,125,{G:1,s:tap?.93:1,c:tap?'#2d8fc4':B,l:'Play'});if(tap)fg(g,180,130)}else{[110,180,250].forEach((x,i)=>b(x,70+i*12,{c:P}));tx(g,'Level1',76,34,T,14)}tx(g,c<4?'ScoreText.text = "Score: " + Game.score':c<4.5?'PlayButton.tapped() → world.load("Level1")':'Level1 loaded',10,Y,c>=4&&c<4.5?B:M);break}
 case'pop':{const c=t%7,on=c>=1.6&&c<4.8,rp=(a,x,y)=>{const q=c-a;if(q>=0&&q<.4){g.globalAlpha=1-q/.4;rg(g,x,y,6+q*50,B);g.globalAlpha=1}};g.strokeStyle=M;g.lineWidth=1;g.strokeRect(40,12,280,146);bx(g,100,135,{G:1,l:'Open'});if(on){b(180,75,{w:200,h:100,c:'#1f3a52'});bx(g,180,105,{G:1,w:70,h:24,l:'Close'})}rp(1,100,135);rp(1.25,100,135);rp(4.5,180,105);tx(g,c<1.6?'OpenButton.doubleTapped()':c<4.5?'gui.create("frame") + gui.create("button")':c<4.8?'ok.tapped()':'ok.destroy()   box.destroy()',10,Y);break}
 case'score':{const c=t%6.5,px=50+45*c,cs=[130,210,290],hit=cs.map(x=>px>=x-32&&c>.8),n=hit.filter(Boolean).length,jh=cs.some(x=>c>.8&&px>=x-32&&px<x-20);cs.forEach((x,i)=>{if(!hit[i])b(x,85,{w:20,h:20,c:T})});b(px,85);tx(g,`Game.state = ${c>.8?'PLAYING':'MENU'}`,10,18);tx(g,`Game.score = ${n*10}`,10,Y,T);if(jh)tx(g,'Game.addScore(10)',200,Y,B);break}
+case'collide':{const c=t%4,px=50+80*c;b(px,85,{l:'Hero'});if(c<2.6)b(200,85,{w:20,h:20,c:T});tx(g,`coins = ${c>=2.1?1:0}`,10,18,T);tx(g,c<1.55?'Hero walks into the coin':c<2.1?'onCollide(other = Hero)':c<2.6?'save.set("coins", 1)':'object.destroy()',10,Y,c>=1.55?B:M);break}
+case'tmr':{const wv=(t%2)/2,bn=Math.min(1,t/10),ne=Math.min(5,Math.floor(t/2)),f1=t>=2&&(t%2)<.3,f2=t>=10&&t<10.4;tx(g,'wave (repeat 2 s)',40,24,M,10);g.fillStyle='#1b2938';g.fillRect(40,30,280,12);g.fillStyle=B;g.fillRect(40,30,280*wv,12);tx(g,'bonus (timer 10 s)',40,64,M,10);g.fillStyle='#1b2938';g.fillRect(40,70,280,12);g.fillStyle=P;g.fillRect(40,70,280*bn,12);for(let i=0;i<ne;i++)b(60+i*36,118,{w:20,h:20,c:P});if(t>=10)b(300,118,{w:20,h:20,c:T});tx(g,f2?'bonus.done() \u2192 spawn Coin':f1?'wave.done() \u2192 spawn Enemy':'waiting...',10,Y,f1||f2?B:M);break}
+case'twn':{const c=t%9;let x=170,y=85,a=1,s=1,tt='';if(c<2.2){const p=Math.min(1,c/1.5);x=60+220*p;y=40+80*p;tt='moveTo(200, 100, 1.5)'}else if(c<4.4){const e=EA.bounce(Math.min(1,(c-2.2)/.8));x=280-220*e;y=120-80*e;tt='moveTo(0, 0, 0.8, "bounce")'}else if(c<6.6){a=1-Math.min(1,(c-4.4)/.5);tt='fadeTo(1, 0.5)'}else{s=1+EA.back(Math.min(1,(c-6.6)/.3));tt=c<6.9?'scaleTo(2, 0.3, "back")':'tweening() = false \u2192 destroy()'}if(c<6.9)b(x,y,{a,s});tx(g,tt,10,Y,B);break}
+case'sav':{const c=t%8,n=c<2.5?3:c<4?4:c<5.5?5:6,bs=c<5.9?5:6,rp=a=>{const q=c-a;if(q>=0&&q<.5){g.globalAlpha=1-q*2;rg(g,90,85,10+q*50,B);g.globalAlpha=1}};g.strokeStyle=M;g.lineWidth=1;g.strokeRect(190,12,150,128);tx(g,'saved on the device',198,30,M,10);[['score',n],['best',bs]].forEach((q,i)=>{bx(g,265,60+i*34,{w:130,h:24,c:'#0e2638'});tx(g,q[0]+' = '+q[1],205,64+i*34,T)});tx(g,'score',60,50,M,11);tx(g,''+n,60,100,B,40);rp(2.5);rp(4);rp(5.5);tx(g,c<.8?'onStart: score = save.getInt("score", 0)':c>=5.5&&c<6.4?'new best \u2192 save.set("best")':(c>=2.5&&c<3.1)||(c>=4&&c<4.6)?'tapped: score++ and save.set("score")':'waiting for a tap',10,Y);break}
 }}
 $('#a').addEventListener('click',e=>{const p=e.target.closest('.rn');if(!p)return;const cb=p.parentNode,cv=cb.querySelector('canvas');if(cv){open.delete(cv.o);cv.remove();cb.querySelector('.tl').remove();cb.querySelectorAll('.hl').forEach(l=>l.classList.remove('hl'));p.textContent='▶ Run';return}if(p.dataset.k=='sound#0')au();const c=document.createElement('canvas'),tl=TL[p.dataset.k],d=document.createElement('div');c.width=720;c.height=340;d.className='tl';d.innerHTML='<div class="tr"><i class="ph"></i>'+tl[1].map(e=>`<b class="sg${e[4]?' rp':''}" style="left:${e[0]/tl[0]*100}%;width:${(e[1]-e[0])/tl[0]*100}%"></b>`).join('')+'</div><div class="tt"></div>';cb.append(c,d);c.o={k:'ex',m:EX[p.dataset.k],G:0,t:0,st:{},g:c.getContext('2d'),L:tl[0],ev:tl[1],ph:d.querySelector('.ph'),sg:[...d.querySelectorAll('.sg')],tt:d.querySelector('.tt'),ln:[...cb.querySelectorAll('.ln')]};open.add(c.o);p.textContent='■ Stop';if(!on){on=1;lt=performance.now();requestAnimationFrame(loop)}});
 addEventListener('hashchange',show);show();
